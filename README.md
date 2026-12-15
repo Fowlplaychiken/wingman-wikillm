@@ -20,6 +20,8 @@ Ask your Wingman about the game while you play. It answers from an offline libra
 
 Ask **“How much of the Galactapedia do we have on board?”** for actual coverage on your computer. A count of titles includes pages the library has yet to save.
 
+For patch questions, name the version and channel. Try **“Will my 5.0 PTU credits transfer to LIVE?”** WikiLLM keeps test builds separate and tells you when it lacks a matching reference.
+
 ## Add a wiki or game API
 
 Paste the wiki’s home address or the API’s public collection address in Wingman chat and say **“Add this to my library.”** WikiLLM checks the address and starts saving pages in the background. Say **“Check this address first”** to see what it found before adding it. If WikiLLM needs more information, it asks for the missing address or API fields.

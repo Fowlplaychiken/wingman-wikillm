@@ -154,7 +154,7 @@ class WingmanWikiLLM(Skill):
 
         Args:
             query: Topic or question, such as Aberdeen visibility or ship life support.
-            game_build: Exact game version if specified by the player.
+            game_build: Exact game version including any channel, e.g. 5.0-PTU. Look up each build separately.
         """
         roots, feeds = self._sources()
         result = await asyncio.to_thread(lookup, _GUIDES, query, game_build,
@@ -227,7 +227,7 @@ class WingmanWikiLLM(Skill):
             finding: The observed fact, scope and evidence, or reason for withdrawal.
             status: Draft, reviewed or withdrawn.
             source: Original public evidence URL. Omit for local observations.
-            game_build: Observed build, if known.
+            game_build: Observed build including any channel, e.g. 5.0-PTU.
             previous_revision: Latest revision of this note, or zero for a new topic.
             automatic: True for an unsolicited player observation. It can only become a draft.
         """
