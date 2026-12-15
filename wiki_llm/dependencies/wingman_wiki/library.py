@@ -11,7 +11,7 @@ from .json_feeds import feed_db_path, feed_status as api_status
 from .coverage import SQLITE_WHITESPACE, full_pages, renamed_articles, verify_inventory
 from .snapshots import read_snapshot_page, search_snapshots
 from .web_sources import in_scope, queue_inventory_urls, read_web_page, search_web_sources, web_coverage
-from .reference import WikiReference, _build_key, _query_terms, community_db_path
+from .reference import WikiReference, _build_key, _query_terms, build_matches, community_db_path, scope_query
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS note_revisions (
@@ -36,8 +36,12 @@ def record_note(slug, title, finding, *, status, source=None, game_build=None,
         raise ValueError("Give the note a short title.")
     if not isinstance(finding, str) or not 1 <= len(finding.strip()) <= 4000:
         raise ValueError("Describe one finding or the reason for a correction.")
-    if game_build and (not isinstance(game_build, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", game_build)):
-        raise ValueError("Specify the observed build or omit it.")
+    if game_build is not None:
+        # Preserve the spelling of existing IDs on idempotent retries.
+        if isinstance(game_build, str) and " " in game_build:
+            game_build = _build_key(game_build)
+        if not isinstance(game_build, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", game_build):
+            raise ValueError("Specify the observed build or omit it.")
     if source:
         parts = urlsplit(source)
         if (parts.scheme != "https" or not parts.hostname or parts.username or parts.password
@@ -84,6 +88,7 @@ def _read(db_path, sql, args, table):
         return []
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         db.row_factory = sqlite3.Row
+        db.create_function("build_matches", 2, build_matches, deterministic=True)
         if not db.execute("SELECT 1 FROM sqlite_master WHERE name=?", (table,)).fetchone():
             return []
         return [dict(row) for row in db.execute(sql, args)]
@@ -402,19 +407,25 @@ def library_status(db_path=None, *, include_star_citizen=True, roots=(), feeds=(
 
 def lookup(guides: Path, query: str, game_build=None, db_path=None, *, include_star_citizen=True, roots=(), feeds=()):
     db_path = community_db_path(db_path)
-    curated = WikiReference.search_curated(guides, query, game_build=game_build) if include_star_citizen else {}
-    terms = _query_terms(query)
-    if not terms or (game_build is not None and _build_key(game_build) is None):
+    if not _query_terms(query):
         return {"status": "invalid_query", "references": [], "discovery_links": []}
+    try:
+        query, game_build = scope_query(query, game_build)
+    except ValueError as error:
+        return {"status": "invalid_query", "reason": str(error), "references": [], "discovery_links": []}
+    terms = _query_terms(query)
+    if not terms:
+        query, terms = "overview", ("overview",)
+    curated = WikiReference.search_curated(guides, query, game_build=game_build) if include_star_citizen else {}
     match = " OR ".join('"' + term + '"' for term in terms)
     notes = _read(db_path, """
         SELECT n.slug, n.title, n.finding AS excerpt, n.source AS citation, n.game_build,
                n.revision, n.recorded_at FROM current_notes JOIN note_revisions n
           ON n.slug=current_notes.slug AND n.revision=(
               SELECT max(r.revision) FROM note_revisions r WHERE r.slug=n.slug AND r.status!='draft')
-        WHERE current_notes MATCH ? AND (? IS NULL OR lower(n.game_build)=?)
+        WHERE current_notes MATCH ? AND build_matches(n.game_build,?)
         ORDER BY current_notes.rank, n.slug LIMIT 3""",
-        (match, _build_key(game_build), _build_key(game_build)), "current_notes")
+        (match, game_build), "current_notes")
     for row in notes:
         row["source_kind"] = "reviewed_local_note" if row["citation"] else "local_observation"
         row["live_state"] = False
@@ -430,6 +441,7 @@ def lookup(guides: Path, query: str, game_build=None, db_path=None, *, include_s
         for item in search_snapshots(query, path, game_build=game_build):
             references.append({**item, "source_kind": "game_api", "api_source": feed.url, "citation": item["url"]})
     return {"status": "reference" if references else "no_matching_evidence",
+            "requested_game_build": game_build,
             "references": references, "live_state": False,
             "discovery_links": [] if references or game_build is not None or not include_star_citizen else
             WikiReference.search_catalog(query, db_path)}

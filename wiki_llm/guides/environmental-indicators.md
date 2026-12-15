@@ -22,7 +22,9 @@ Game build: 4.10.3
 
 On a ship engineering display, life-support load measures work against the system's rated capacity. It can exceed 100 percent while reheating atmosphere after venting. Use the selected room's pressure, temperature and oxygen labels for conditions in that room. The ship-wide load is a different measurement from suit oxygen or a room's gas mix. [CIG 4.10.3 release notes](https://robertsspaceindustries.com/en/comm-link/Patch-Notes/21429-Star-Citizen-Alpha-4103) · [Community patch reference](https://starcitizen.tools/index.php?title=Star_Citizen_Alpha_4.10.3&oldid=411888#Ships_and_vehicles)
 
-## Live and test builds
+## What happened to Alpha 4.11
+
+Game build: 4.11
 
 CIG renamed the planned 4.11 update to Alpha 5.0. A reference marked 4.11 during development needs a date and build before it can be compared with a 5.0 test recording. PTU and LIVE observations can differ. [CIG Roadmap Roundup](https://robertsspaceindustries.com/en/comm-link/transmission/21422-Roadmap-Roundup-November-4-2026) · [Community 5.0 patch history](https://starcitizen.tools/Update:Star_Citizen_Alpha_5.0.0)
 

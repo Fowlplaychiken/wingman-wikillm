@@ -2,6 +2,7 @@
 
 | Topic | Coverage |
 |---|---|
+| [Alpha 5.0](alpha-5.md) | Release plans and test builds |
 | [Environmental indicators](environmental-indicators.md) | Personal survival, radiation, planetary conditions, ground vehicles and life support |
 | [Engineering displays](engineering-displays.md) | MFDs, engineering terminals, warning text and contextual readings |
 | [Getting started and flight](getting-started-flight.md) | Hangars, controls, starmap and quantum travel |

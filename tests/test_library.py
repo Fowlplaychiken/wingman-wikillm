@@ -127,6 +127,72 @@ class OfflineLibraryTests(unittest.TestCase):
         self.assertFalse(lookup(GUIDES, "life support load", "3.1.0", self.db)["references"])
         self.assertFalse(lookup(GUIDES, "nonexistentzz", db_path=self.db)["references"])
 
+    def test_natural_patch_questions_do_not_fall_back_to_a_different_build(self):
+        def ask(question, build=None):
+            return lookup(GUIDES, question, build, self.db)
+
+        with patch.object(socket, "socket", side_effect=AssertionError("network access")):
+            for question in ("What does life support load mean in 5.0 PTU?",
+                             "What does life support load mean on PTU 5.0?",
+                             "What does life support load mean on the PTU in Alpha 5.0?"):
+                result = ask(question)
+                self.assertEqual(result["requested_game_build"], "5.0-ptu")
+                self.assertEqual(result["status"], "no_matching_evidence")
+                self.assertEqual((result["references"], result["discovery_links"]), ([], []))
+            self.assertIn("rated capacity", ask("Life support load in 4.10.3")["references"][0]["excerpt"])
+            self.assertEqual(ask("5.0 PTU life support", "5.0-LIVE")["reason"], "conflicting_game_builds")
+            self.assertEqual(ask("Compare 4.10.3 and 5.0 PTU")["reason"], "conflicting_game_builds")
+            self.assertIsNone(ask("What can I see on Aberdeen from 5.0 km?")["requested_game_build"])
+            self.assertIsNone(ask("Engine efficiency at 5.0%")["requested_game_build"])
+            self.assertTrue(ask("What happened to 4.11?")["references"])
+            for question, expected in (("What does life support load mean on PTU?", "ptu"),
+                                       ("How does 5.0 affect life support load?", "5.0"),
+                                       ("What does life support mean on LIVE in 5.0?", "5.0-live"),
+                                       ("What does life support mean in 5.0.0n?", "5.0.0n")):
+                result = ask(question)
+                self.assertEqual(result["requested_game_build"], expected)
+                self.assertEqual(result["references"], [])
+
+    def test_ptu_starter_guide_cites_publishers_and_respects_disabled_preset(self):
+        question = "Will my 5.0 PTU credits transfer to LIVE?"
+        with patch.object(socket, "socket", side_effect=AssertionError("network access")):
+            for build in (None, "5.0", "Alpha 5.0 PTU", "PTU-5.0"):
+                row = lookup(GUIDES, question, build, self.db)["references"][0]
+                self.assertIn("stay on the test server", row["excerpt"])
+                self.assertTrue(row["citation"].startswith("https://support.robertsspaceindustries.com/"))
+                self.assertFalse(row["live_state"])
+            self.assertFalse(lookup(GUIDES, question, db_path=self.db, include_star_citizen=False)["references"])
+            self.assertFalse(lookup(GUIDES, "credit transfer", "5.0-LIVE", self.db)["references"])
+            self.assertFalse(lookup(GUIDES, "credits transfer", "5.0.0-PTU.13429580", self.db)["references"])
+            for question in ("Is Nyx I in 5.0?", "What’s new in Alpha 5.0.0?"):
+                row = lookup(GUIDES, question, db_path=self.db)["references"][0]
+                self.assertIn("Genesis", row["excerpt"])
+                self.assertTrue(row["citation"].startswith("https://starcitizen.tools/"))
+
+    def test_channel_and_revision_are_exact_across_notes_and_imports(self):
+        from wiki_llm.dependencies.wingman_wiki.snapshots import import_snapshot
+        base = "https://wiki.example.org/transport/"
+        export = self.db.parent / "other.jsonl"
+        builds = ["PTU 5.0", "5.0-LIVE", "5.0", None, "5.0.0-PTU.13429580", "5.0.0-PTU.13429581"]
+        export.write_text("\n".join(json.dumps({"url": base + str(i), "game_build": build,
+                                               "title": "Railcar", "text": "Steam locomotive."})
+                                    for i, build in enumerate(builds)), encoding="utf-8")
+        import_snapshot(self.db, export)
+        for i, build in enumerate(builds):
+            record_note(f"car-{i}", "Railcar", f"Steam observation {i}", status="reviewed",
+                        game_build=build, db_path=self.db)
+        for question, expected in [("Railcar in Alpha 5.0 PTU", 0), ("Railcar on LIVE 5.0", 1),
+                                   ("Railcar in 5.0", 2), ("Railcar in 5.0.0-PTU.13429580", 4)]:
+            hits = lookup(GUIDES, question, db_path=self.db, include_star_citizen=False, roots=(base,))["references"]
+            self.assertEqual(len(hits), 2)
+            self.assertEqual(hits[0]["slug"], f"car-{expected}")
+            self.assertEqual(hits[1]["url"], base + str(expected))
+        channel = lookup(GUIDES, "Railcar on PTU", db_path=self.db, include_star_citizen=False, roots=(base,))
+        self.assertEqual({row["slug"] for row in channel["references"] if "slug" in row},
+                         {"car-0", "car-4", "car-5"})
+        self.assertEqual({row["url"] for row in channel["references"] if "url" in row},
+                         {base + "0", base + "4", base + "5"})
+
     def test_notes_survive_reopen_drafts_corrections_and_retraction(self):
         options = {"db_path": self.db, "game_build": "4.10.3"}
         def write(text, state, expected):

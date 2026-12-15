@@ -25,6 +25,7 @@ import xml.etree.ElementTree as ET
 import zlib
 
 from . import sc_archive
+from .reference import _build_key, _query_terms, build_matches
 
 EDITION_FILENAME = "starcitizen.tools-20230930-articles.jsonl.gz"
 EDITION_SHA256 = "ca221b01fbab2d8968b259525457006e560d1c6e06460e3d2998ee2fc2661ead"
@@ -43,18 +44,10 @@ DEFAULT_MAX_EXPANDED_BYTES = 2 * 1024 * 1024 * 1024
 DEFAULT_MAX_PAGES = 2_000_000
 MAX_PAGE_CHARS = 2_000_000
 MAX_JSONL_LINE_BYTES = 4 * 1024 * 1024
-MAX_QUERY_BYTES = 512
-MAX_QUERY_TERMS = 24
 MAX_RESULTS = 50
 PAGE_CHUNK_CHARS = 6_000
 MAX_LINKS = 500
 
-_STOP_WORDS = frozenset({
-    "about", "after", "also", "and", "are", "does", "for", "from", "how",
-    "into", "its", "mean", "more", "that", "the", "their", "them", "then",
-    "there", "these", "this", "those", "what", "when", "where", "which", "with",
-})
-_WORD = re.compile(r"(?:[0-9]+(?:\.[0-9]+){1,3}|[a-zA-Z][a-zA-Z0-9-]{1,})")
 _WIKILINK = re.compile(r"\[\[([^]|#]+)(?:#[^]|]*)?(?:\|[^]]*)?\]\]")
 _MARKDOWN_LINK = re.compile(r"\[[^\]]{1,500}\]\((https?://[^\s)<>]{1,2048})\)")
 _EXTERNAL_WIKI_LINK = re.compile(r"\[(https?://[^\s\]]{1,2048})(?:\s+[^\]]*)?\]")
@@ -224,18 +217,8 @@ def _stat_key(value: os.stat_result) -> tuple[int, int, int, int, int]:
     return value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, stamp
 
 
-def _query(query: object) -> tuple[str, ...]:
-    if not isinstance(query, str) or not query.strip() or len(query.encode("utf-8")) > MAX_QUERY_BYTES:
-        return ()
-    terms: list[str] = []
-    for term in _WORD.findall(query.lower()):
-        if term not in _STOP_WORDS and term not in terms:
-            terms.append(term)
-    return tuple(terms[:MAX_QUERY_TERMS])
-
-
 def _fts_query(query: object) -> str:
-    terms = _query(query)
+    terms = _query_terms(query)
     return " OR ".join('"' + term.replace('"', '""') + '"' for term in terms)
 
 
@@ -790,7 +773,7 @@ def search_snapshots(query: object, db_path: Path | str, limit: int = 3, *,
     if type(limit) is not int or not 1 <= limit <= MAX_RESULTS:
         raise ValueError(f"limit must be between 1 and {MAX_RESULTS}")
     match = _fts_query(query)
-    if not match:
+    if not match or (game_build is not None and _build_key(game_build) is None):
         return []
     requested_origin = None
     if source_origin is not None:
@@ -807,6 +790,7 @@ def search_snapshots(query: object, db_path: Path | str, limit: int = 3, *,
         db.create_function("snapshot_url_allowed", 1,
                            lambda url: int(allow_url is None or bool(allow_url(url))))
         db.create_function("snapshot_timestamp", 1, _snapshot_timestamp, deterministic=True)
+        db.create_function("build_matches", 2, build_matches, deterministic=True)
         rows = db.execute(f"""SELECT p.source_id,p.page_key,p.url,p.source_origin,p.title,p.revision,s.file_format,
             p.revision_timestamp,p.namespace,p.namespace_name,p.redirect_target,p.game_build,
             snippet(snapshot_search,3,'[',']',' … ',36) AS excerpt,
@@ -816,12 +800,12 @@ def search_snapshots(query: object, db_path: Path | str, limit: int = 3, *,
             JOIN snapshot_sources s ON s.source_id=p.source_id
             WHERE snapshot_search MATCH ?
             AND (? IS NULL OR p.source_origin=?)
-            AND (? IS NULL OR p.game_build=?)
+            AND (? IS NULL OR build_matches(p.game_build,?))
             AND snapshot_source_allowed(p.source_origin)=1
             AND snapshot_url_allowed(p.url)=1
             AND p.rowid=({_CURRENT_PAGE.format(url="p.url")})
             ORDER BY (p.title=? COLLATE NOCASE) DESC,rank,p.source_origin,p.title,p.url LIMIT ?""",
-                         (match, requested_origin, requested_origin, game_build, game_build, query.strip(), limit)).fetchall()
+                         (match, requested_origin, requested_origin, game_build, _build_key(game_build), query.strip(), limit)).fetchall()
         provenance = {row["url"]: _snapshot_provenance(row, db) for row in rows}
     results = []
     for row in rows:
