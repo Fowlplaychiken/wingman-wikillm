@@ -39,6 +39,8 @@ For a whole wiki, supply its home URL. For a section, use its directory URL endi
 
 Place a permitted **MediaWiki XML** export (plain, gzip or bzip2) or **article JSONL** export (plain or gzip) in `.starcitizen-wiki/snapshots` in your user folder. Enable that publisher in WikiLLM. The next background pass picks up the file even if online updates are off. Replace the same file to update the edition. Each JSONL line needs `url`, `title` and `text`. Optional `revision` and `game_build` identify the edition.
 
+For patch-specific articles, include the channel in `game_build` when known, for example `5.0-PTU`. An exact build search skips articles without matching metadata. Search separately for each version when comparing patches.
+
 With Python 3.11 or newer, you can check against the publisher’s URL list from the source checkout or the parent of the installed skill folder. The Wingman skill uses Wingman’s own runtime. Use one JSON object with `url` and optional `revision` per line. The check reports missing, excerpt-only or unverified entries. Adding `--queue-missing` schedules undiscovered URLs within an enabled custom wiki for the next pass.
 
 ```shell
