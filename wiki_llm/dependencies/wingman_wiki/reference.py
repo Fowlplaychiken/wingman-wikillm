@@ -18,8 +18,20 @@ _INDEX_SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}\.md\Z")
 _REVIEW = re.compile(r"^Reviewed ([0-9]{4}-[0-9]{2}-[0-9]{2})\.$")
 _BUILD = re.compile(r"^Game build:\s*([A-Za-z0-9][A-Za-z0-9._-]{0,63})\s*$")
 _QUERY_WORD = re.compile(r"(?:[0-9]+(?:\.[0-9]+){1,3}|[a-zA-Z][a-zA-Z0-9-]{1,})")
+_CHANNEL = r"(?:e?ptu|live)"
+_VERSION = (
+    rf"(?:(?P<before>{_CHANNEL})[ _-]+)?v?(?P<number>[0-9]+(?:\.[0-9]+){{1,3}}[a-z]?)"
+    rf"(?:[ _-]+(?P<after>{_CHANNEL})(?P<revision>\.[0-9]+)?)?"
+)
+_INLINE_BUILD = re.compile(
+    rf"(?<![\w.-])(?:(?P<cue>patch|alpha|build|version|in|for|on|since|from|as of|with)[ -]+)?"
+    rf"(?![0-9]+\.[0-9]+\s*(?:%|°|(?:km|m|scu|au|ms|s|l|g|kg|hz|fps|seconds?|minutes?|hours?)\b))"
+    rf"(?P<build>{_VERSION})(?![\w-]|\.\w)",
+    re.I,
+)
 _LINK = re.compile(r"\[[^\]]{1,200}\]\(([^)\s]{1,500})\)")
 _STOP_WORDS = frozenset({
+    "as", "at", "be", "can", "do", "get", "has", "if", "in", "is", "it", "like", "my", "of", "on", "to", "was", "will",
     "about", "after", "also", "and", "are", "does", "for", "from", "how", "into",
     "its", "mean", "more", "that", "the", "their", "them", "then", "there", "these",
     "this", "those", "what", "when", "where", "which", "with", "would",
@@ -170,7 +182,66 @@ def _parse_game_page(
 def _build_key(value: object) -> str | None:
     if type(value) is not str or not value.strip() or len(value) > 64:
         return None
-    return value.strip().lower().removeprefix("alpha ")
+    value = value.strip().lower().removeprefix("alpha ")
+    match = re.fullmatch(_VERSION, value)
+    if not match:
+        return value
+    if match["before"] and match["after"]:
+        return None
+    channel = match["before"] or match["after"]
+    return match["number"] + (f"-{channel}" if channel else "") + (match["revision"] or "")
+
+
+def scope_query(query: str, game_build: str | None) -> tuple[str, str | None]:
+    """Keep version words out of full-text ranking. Never loosen a requested build."""
+    query = query.strip()
+    scope = _build_key(game_build)
+    if game_build is not None and scope is None:
+        raise ValueError("invalid_game_build")
+
+    def extract(match):
+        nonlocal scope
+        label = match["build"].lower()
+        if not (match["cue"] or match["before"] or match["after"] or label.startswith("v")
+                or label.count(".") >= 2 or label.endswith(".0") or match.start() == 0
+                or not query[match.end():].strip(" ?.!")):
+            return match[0]
+        key = _build_key(label)
+        if key is None:
+            raise ValueError("invalid_game_build")
+        if scope and scope != key:
+            # A tool may pass just the version while the player specifies a channel.
+            if key.startswith(scope + "-"):
+                scope = key
+            elif not scope.startswith(key + "-"):
+                raise ValueError("conflicting_game_builds")
+        else:
+            scope = key
+        return " "
+
+    topic = _INLINE_BUILD.sub(extract, query).strip()
+    # A channel may be separated from its version: "on the PTU in Alpha 5.0".
+    if scope is None or re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}[a-z]?", scope):
+        # Uppercase LIVE is a channel. Lowercase 'live' is also an ordinary verb.
+        channels = {word.lower() for word in re.findall(r"\b(?:(?i:e?ptu)|LIVE)\b", topic)}
+        if len(channels) == 1:
+            channel = channels.pop()
+            scope = f"{scope}-{channel}" if scope else channel
+            topic = re.sub(rf"\b{channel}\b", " ", topic, flags=re.I).strip()
+    return topic, scope
+
+
+def build_matches(value: object, requested: str | None) -> bool:
+    """An unnumbered channel may use that channel's explicitly labelled evidence only."""
+    if requested is None:
+        return True
+    actual = _build_key(value)
+    if actual == requested:
+        return True
+    if actual and re.fullmatch(_CHANNEL, requested):
+        match = re.fullmatch(_VERSION, actual)
+        return bool(match and match["after"] == requested)
+    return False
 
 
 def _score(
@@ -180,7 +251,7 @@ def _score(
     title_terms = set(_QUERY_WORD.findall(title.lower()))
     heading_terms = set(_QUERY_WORD.findall(heading.lower()))
     summary_terms = set(_QUERY_WORD.findall(summary.lower()))
-    text_terms = set(_QUERY_WORD.findall(text.lower()))
+    text_terms = set(_QUERY_WORD.findall(_LINK.sub("", text.lower())))
     title_hits = len(set(terms) & title_terms)
     heading_hits = len(set(terms) & heading_terms)
     text_hits = len(set(terms) & text_terms)
@@ -211,6 +282,9 @@ class WikiReference:
         requested_build = _build_key(game_build) if game_build is not None else None
         if game_build is not None and requested_build is None:
             return {"status": "unknown", "reason": "invalid_game_build", "references": []}
+        # Only the Star Citizen starter guide uses the publisher's short title
+        # for Alpha 5.0.0. Notes and imports remain exact.
+        guide_alias = {"5.0.0": "5.0", "5.0.0-ptu": "5.0-ptu"}.get(requested_build)
         try:
             topics = _indexed_pages(Path(wiki_root))
             candidates = []
@@ -227,7 +301,9 @@ class WikiReference:
                     if not matched or matched < min(2, len(terms)):
                         continue
                     scoped_build = section["game_build"]
-                    if requested_build is not None and _build_key(scoped_build) != requested_build:
+                    if not build_matches(scoped_build, requested_build) and not (
+                        slug == "alpha-5.md" and guide_alias and build_matches(scoped_build, guide_alias)
+                    ):
                         continue
                     result = {
                         "title": section["title"],
@@ -297,7 +373,7 @@ class WikiReference:
                     if not matched or matched < min(2, len(terms)):
                         continue
                     scoped_build = section["game_build"]
-                    if requested_build is not None and _build_key(scoped_build) != requested_build:
+                    if not build_matches(scoped_build, requested_build):
                         continue
                     candidates.append((score, {
                         "title": section["title"], "section": section["heading"],

@@ -19,7 +19,7 @@ FILES = (
     "dependencies/wingman_wiki/source_onboarding.py", "guides/README.md",
     "guides/environmental-indicators.md", "guides/engineering-displays.md",
     "guides/getting-started-flight.md", "guides/industrial-careers.md",
-    "guides/missions-survival-exploration.md", "guides/wingman-modules.md",
+    "guides/missions-survival-exploration.md", "guides/wingman-modules.md", "guides/alpha-5.md",
 )
 # Repository-owned binary assets are deliberately separate from UTF-8 sources.
 BINARY_FILES = ("docs/field-guide.webp",)
