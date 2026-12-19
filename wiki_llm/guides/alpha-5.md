@@ -1,12 +1,74 @@
 # Alpha 5.0
 
-Reviewed 2026-12-14.
+Reviewed 2026-12-19.
 
-## Overview of what changed and what’s new
+## What’s new in LIVE: launch, persistence and wipe
 
-Game build: 5.0
+Game build: 5.0.0-LIVE
 
-The 5.0 roadmap pairs Nyx I, the planet closest to the Nyx star, with the first rollout of Genesis planet technology. This is a release plan. Check the starmap before plotting a route. [Star Citizen Wiki 5.0 roadmap](https://starcitizen.tools/Update:Star_Citizen_Alpha_5.0.0)
+Cloud Imperium released Alpha 5.0 to the LIVE channel on December 18, 2026. Choose LIVE in the RSI Launcher. Nyx I debuts with Genesis planet tech. The release notes say Long Term Persistence (LTP) was preserved at launch and list 20,000 aUEC as the starting balance. There was no launch progress wipe. Check your own account in-game for its actual balance and inventory. [RSI 5.0 LIVE release notes](https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-live-release-notes)
+
+## Nyx I, Genesis and Starchitect locations
+
+Game build: 5.0.0-LIVE
+
+Nyx I is the first released planet built with Genesis planet tech. Its surface includes forests, wetlands, deserts and cold regions. Starchitect places faction-owned points of interest such as farms, facilities, outposts and caves. Check the starmap for the location and your suit for local conditions. [RSI 5.0 LIVE release notes](https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-live-release-notes)
+
+## Career Boards, Personal Contracts and the Starmap
+
+Game build: 5.0.0-LIVE
+
+On Nyx I, check hub boards for local Personal Contracts and Career Contract Boards in Guild Halls for faction jobs. Board offerings depend on location and reputation rank. The Starmap can track and untrack contracts and show their objective markers. [RSI 5.0 LIVE release notes](https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-live-release-notes) · [Detailed patch notes mirror](https://www.onlynuts.at/en/news/star-citizen-alpha-5-0-live-patchnotes-zu-build-13459838-6ed88e43)
+
+## Surface mining, freight elevators and vehicles
+
+Game build: 5.0.0-LIVE
+
+Nyx I surface deposits follow the new geology. For hand mining, look in rock fields and on exposed rock. The update also changes freight elevators for contract delivery. The MISC Pelican is a single-seat cargo truck with a 2 SCU bed. CIG identifies reputation and the Deliver tool set to Levski contract as the in-game acquisition path. [RSI 5.0 LIVE release notes](https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-live-release-notes) · [Detailed patch notes mirror](https://www.onlynuts.at/en/news/star-citizen-alpha-5-0-live-patchnotes-zu-build-13459838-6ed88e43)
+
+## Ship combat, controls and exterior audio
+
+Game build: 5.0.0-LIVE
+
+CIG rebalanced ship weapons, armor, shields and turrets for shorter small-ship fights and longer engagements against large ships. This describes the tuning goal. Actual fights depend on the ships and weapons involved. [RSI 5.0 LIVE release notes](https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-live-release-notes)
+
+Many mode controls now toggle on button release, including doors and ports, mining, salvage, scanning and quantum travel controls. Check your active binding and changed state. Exterior ship audio also changed, including startup and landing. Use own-ship indications to confirm gear or touchdown. [RSI 5.0 LIVE release notes](https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-live-release-notes) · [Detailed patch notes mirror](https://www.onlynuts.at/en/news/star-citizen-alpha-5-0-live-patchnotes-zu-build-13459838-6ed88e43)
+
+## Backpacks, armor and experimental VR
+
+Game build: 5.0.0-LIVE
+
+Armor can fit in a backpack if its volume permits. Backpacks cannot nest inside each other. Experimental VR adds a virtual theater, separate VR graphics settings and a redesigned body animation system. [RSI 5.0 LIVE release notes](https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-live-release-notes) · [Detailed patch notes mirror](https://www.onlynuts.at/en/news/star-citizen-alpha-5-0-live-patchnotes-zu-build-13459838-6ed88e43)
+
+## Known issues: quantum routes, power and landing services
+
+Game build: 5.0.0-LIVE
+
+If a plotted quantum route crosses a star or an orbital marker will not calibrate, check the route and choose a safe alternative. Some ships lose their power pip allocation after shutdown. Check power before takeoff. If landing services are missing, wait for the hangar doors to close and reopen the mobiGlas app. [RSI 5.0 known issues](https://support.robertsspaceindustries.com/hc/en-us/articles/360056254754-Star-Citizen-Alpha-5-0-Known-Issues)
+
+## Known issues: ship naming, bed logout and Levski hangars
+
+Game build: 5.0.0-LIVE
+
+Remove aftermarket equipment and customizations before naming a ship. The naming bug can delete equipped items. Bed logout on a carrier can despawn its docked fighters, with reports for the Idris, Polaris and Tyilui. At Levski, leave a friend's hangar before its owner leaves to avoid being moved under the station. [RSI 5.0 known issues](https://support.robertsspaceindustries.com/hc/en-us/articles/360056254754-Star-Citizen-Alpha-5-0-Known-Issues)
+
+## Game Telemetry setup and passphrase
+
+Game build: 5.0.0-LIVE
+
+In Options, open **Comms, FOIP, VR & Head Tracking** and enable **Game Telemetry**. It is off by default. With **Local Services Access** set to **Local Only**, it listens on 127.0.0.1:2942. Give the passphrase to your local companion through its setup. Regenerating it disconnects current clients. Remote connections are unencrypted. **Game Telemetry Actions** is a separate setting and can stay off for read-only use. [RSI Telemetry API and setup](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/)
+
+## Telemetry data, seat and action limits
+
+Game build: 5.0.0-LIVE
+
+The official feed exposes pilot instruments, vehicle state and pilot seat, actor vitals and locomotion, and manned turret data when applicable. Available fields depend on the player's situation. Pilot-only instruments can be absent on foot or in a different seat. The SDK lists supported player-triggered non-combat actions, which require the separate Actions option. RSI limits actions to player-triggered use and prohibits gameplay automation. WikiLLM supplies reference material and has no direct game data. [RSI Telemetry API](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/) · [RSI generated API reference](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/)
+
+## StarDeck telemetry actions on Elgato Stream Deck
+
+Game build: 5.0.0-LIVE
+
+RSI's free StarDeck plugin shows instruments such as fuel, boost and warning lights. Get it from the Elgato Marketplace. RSI lists Windows 10 or later and Stream Deck 7.1 or later. Enable Game Telemetry for readings and Game Telemetry Actions for buttons or dials that send actions like landing gear or lights. Enable telemetry debug info to display game performance statistics. [RSI StarDeck](https://developers.robertsspaceindustries.com/resources/streamdeck/) · [RSI StarDeck options](https://developers.robertsspaceindustries.com/resources/streamdeck/options/) · [RSI StarDeck setup help](https://support.robertsspaceindustries.com/hc/en-us/articles/45890973872663-StarDeck-Using-Stream-Deck-With-Star-Citizen)
 
 ## Copy your account and launch PTU
 
@@ -25,3 +87,8 @@ Progress and credits earned on PTU stay on the test server. They won’t transfe
 Game build: 5.0-PTU
 
 PTU is a separate test environment. Builds change frequently, so include your exact build and reproduction steps when reporting a problem to the Issue Council. [RSI test server guide](https://support.robertsspaceindustries.com/hc/en-us/articles/115013195927-Public-Test-Universe-PTU-FAQ) · [RSI bug reports](https://support.robertsspaceindustries.com/hc/en-us/articles/115009643527-Bug-Reports-Using-the-Issue-Council)
+
+## Revision history
+
+- 2026-12-19. Added December 18 LIVE release scope, December 19 known issues and released telemetry and StarDeck references. Kept PTU account and reporting guidance under its own channel.
+- 2026-12-14. Added the Alpha 5.0 roadmap preview and PTU setup.
