@@ -167,7 +167,34 @@ class OfflineLibraryTests(unittest.TestCase):
             for question in ("Is Nyx I in 5.0?", "What’s new in Alpha 5.0.0?"):
                 row = lookup(GUIDES, question, db_path=self.db)["references"][0]
                 self.assertIn("Genesis", row["excerpt"])
-                self.assertTrue(row["citation"].startswith("https://starcitizen.tools/"))
+                self.assertTrue(row["citation"].endswith("star-citizen-alpha-5-0-live-release-notes"))
+                self.assertEqual(row["game_build"], "5.0.0-LIVE")
+
+    def test_live_launch_questions_retrieve_reviewed_evidence_offline(self):
+        cases = (
+            ("Did 5.0 LIVE wipe my progress?", "Long Term Persistence"),
+            ("How do I enable Game Telemetry in 5.0 LIVE?", "127.0.0.1:2942"),
+            ("Does StarDeck need Game Telemetry Actions in 5.0.0-LIVE?", "Elgato Marketplace"),
+            ("Can I track contracts from the Starmap in 5.0 LIVE?", "objective markers"),
+            ("Where do I get the Pelican in 5.0 LIVE?", "Deliver tool set to Levski"),
+            ("Why did my quantum route go through a star in 5.0 LIVE?", "safe alternative"),
+            ("Can naming my ship delete my equipped components in 5.0 LIVE?", "delete equipped items"),
+        )
+        with patch.object(socket, "socket", side_effect=AssertionError("network access")):
+            for question, expected in cases:
+                with self.subTest(question=question):
+                    answer = lookup(GUIDES, question, "5.0.0-LIVE", self.db)
+                    self.assertEqual(answer["status"], "reference")
+                    self.assertTrue(answer["references"])
+                    for row in answer["references"]:
+                        self.assertEqual(row["game_build"], "5.0.0-LIVE")
+                        self.assertFalse(row["live_state"])
+                    self.assertIn(expected, answer["references"][0]["excerpt"])
+            for question in ("How do I enable Game Telemetry in 5.0 PTU?",
+                             "Where are the Career Boards in 5.0.0-LIVE.99999999?"):
+                answer = lookup(GUIDES, question, db_path=self.db)
+                self.assertEqual(answer["status"], "no_matching_evidence")
+                self.assertEqual(answer["references"], [])
 
     def test_channel_and_revision_are_exact_across_notes_and_imports(self):
         from wiki_llm.dependencies.wingman_wiki.snapshots import import_snapshot

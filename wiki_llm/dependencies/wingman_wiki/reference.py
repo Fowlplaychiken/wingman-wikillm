@@ -19,6 +19,12 @@ _REVIEW = re.compile(r"^Reviewed ([0-9]{4}-[0-9]{2}-[0-9]{2})\.$")
 _BUILD = re.compile(r"^Game build:\s*([A-Za-z0-9][A-Za-z0-9._-]{0,63})\s*$")
 _QUERY_WORD = re.compile(r"(?:[0-9]+(?:\.[0-9]+){1,3}|[a-zA-Z][a-zA-Z0-9-]{1,})")
 _CHANNEL = r"(?:e?ptu|live)"
+_ALPHA_5_SHORT_NAMES = {
+    "5.0.0": "5.0",
+    "5.0.0-live": "5.0-live",
+    "5.0.0-ptu": "5.0-ptu",
+    "5.0.0-eptu": "5.0-eptu",
+}
 _VERSION = (
     rf"(?:(?P<before>{_CHANNEL})[ _-]+)?v?(?P<number>[0-9]+(?:\.[0-9]+){{1,3}}[a-z]?)"
     rf"(?:[ _-]+(?P<after>{_CHANNEL})(?P<revision>\.[0-9]+)?)?"
@@ -210,10 +216,13 @@ def scope_query(query: str, game_build: str | None) -> tuple[str, str | None]:
         if key is None:
             raise ValueError("invalid_game_build")
         if scope and scope != key:
-            # A tool may pass just the version while the player specifies a channel.
-            if key.startswith(scope + "-"):
+            # A tool may pass just the version or spell the Alpha 5 release
+            # differently from the player. Keep numbered revisions exact.
+            stated_name = _ALPHA_5_SHORT_NAMES.get(key, key)
+            supplied_name = _ALPHA_5_SHORT_NAMES.get(scope, scope)
+            if stated_name.startswith(supplied_name + "-"):
                 scope = key
-            elif not scope.startswith(key + "-"):
+            elif stated_name != supplied_name and not supplied_name.startswith(stated_name + "-"):
                 raise ValueError("conflicting_game_builds")
         else:
             scope = key
@@ -282,9 +291,14 @@ class WikiReference:
         requested_build = _build_key(game_build) if game_build is not None else None
         if game_build is not None and requested_build is None:
             return {"status": "unknown", "reason": "invalid_game_build", "references": []}
-        # Only the Star Citizen starter guide uses the publisher's short title
-        # for Alpha 5.0.0. Notes and imports remain exact.
-        guide_alias = {"5.0.0": "5.0", "5.0.0-ptu": "5.0-ptu"}.get(requested_build)
+        # The launch guide uses LIVE for the commonly requested release name.
+        # Numbered revisions, notes and imports keep their own evidence scopes.
+        launch_guide_build = {
+            "5.0": "5.0.0-live",
+            "5.0.0": "5.0.0-live",
+            "5.0-live": "5.0.0-live",
+            "5.0.0-ptu": "5.0-ptu",
+        }.get(requested_build)
         try:
             topics = _indexed_pages(Path(wiki_root))
             candidates = []
@@ -302,7 +316,8 @@ class WikiReference:
                         continue
                     scoped_build = section["game_build"]
                     if not build_matches(scoped_build, requested_build) and not (
-                        slug == "alpha-5.md" and guide_alias and build_matches(scoped_build, guide_alias)
+                        slug == "alpha-5.md" and launch_guide_build
+                        and build_matches(scoped_build, launch_guide_build)
                     ):
                         continue
                     result = {
