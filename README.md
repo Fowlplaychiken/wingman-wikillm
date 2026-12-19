@@ -20,7 +20,7 @@ Ask your Wingman about the game while you play. It answers from an offline libra
 
 Ask **“How much of the Galactapedia do we have on board?”** for actual coverage on your computer. A count of titles includes pages the library has yet to save.
 
-For patch questions, name the version and channel. Try **“Will my 5.0 PTU credits transfer to LIVE?”** WikiLLM keeps test builds separate and tells you when it lacks a matching reference.
+For patch questions, name the version and channel. Try **“Did 5.0 LIVE wipe my progress?”** or **“How do I enable Game Telemetry in 5.0 LIVE?”** WikiLLM keeps PTU evidence separate and tells you when it lacks a matching reference.
 
 ## Add a wiki or game API
 
