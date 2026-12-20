@@ -193,6 +193,56 @@ class OfflineLibraryTests(unittest.TestCase):
             self.assertIn("127.0.0.1:2942", matched["references"][0]["excerpt"])
             self.assertFalse(ask("Game Telemetry on LIVE in Alpha 5.0", "5.0.0-LIVE.12345").get("references"))
 
+    def test_directed_channel_transfers_use_the_packaged_ptu_guide_offline(self):
+        with patch.object(socket, "socket", side_effect=AssertionError("network access")):
+            for question, supplied, expected in (
+                ("Will my PTU credits transfer to LIVE?", None, "ptu"),
+                ("Do my PTU credits carry over to the live servers?", "5.0", "5.0-ptu"),
+                ("Can I transfer gear from the PTU into live?", "5.0.0", "5.0.0-ptu"),
+                ("Does anything carry over to LIVE from PTU?", None, "ptu"),
+                ("Will the credits I earned on PTU transfer to the LIVE channel?", None, "ptu"),
+                ("Will my 5.0 PTU credits transfer to LIVE?", None, "5.0-ptu"),
+            ):
+                with self.subTest(question=question, supplied=supplied):
+                    answer = lookup(GUIDES, question, supplied, self.db)
+                    self.assertEqual(answer["requested_game_build"], expected)
+                    row = answer["references"][0]
+                    self.assertEqual(row["section"], "PTU progress, credits and ships")
+                    self.assertEqual(row["game_build"], "5.0-PTU")
+                    self.assertIn("stay on the test server", row["excerpt"])
+                    self.assertTrue(row["citation"].endswith("115013195927-Public-Test-Universe-PTU-FAQ"))
+            copied = lookup(GUIDES, "How do I copy my live account to 5.0 PTU?", db_path=self.db)
+            self.assertEqual(copied["requested_game_build"], "5.0-ptu")
+            self.assertEqual(copied["references"][0]["section"], "Copy your account and launch PTU")
+            self.assertIn("RSI account settings", copied["references"][0]["excerpt"])
+
+    def test_directed_channel_transfers_keep_conflicts_and_exact_revisions(self):
+        with patch.object(socket, "socket", side_effect=AssertionError("network access")):
+            for question, supplied in (
+                ("Will my PTU credits transfer to LIVE?", "5.0.0-LIVE"),
+                ("How do I copy my LIVE account to PTU?", "5.0.0-LIVE"),
+                ("Can I transfer live credits to PTU?", None),
+                ("Can I copy LIVE credits from my account to PTU?", None),
+                ("Compare whether PTU credits transfer to LIVE", None),
+                ("Will PTU credits transfer to LIVE? How are the channels different?", None),
+                ("How do credit transfers differ between 5.0 PTU and LIVE?", None),
+                ("Can I copy PTU files to LIVE?", None),
+                ("Can I transfer PTU credits from LIVE to Orison?", None),
+                ("Will my 5.0 PTU credits transfer to 5.0 LIVE?", None),
+            ):
+                with self.subTest(question=question, supplied=supplied):
+                    result = lookup(GUIDES, question, supplied, self.db)
+                    self.assertEqual(result.get("reason"), "conflicting_game_builds")
+                    self.assertEqual(result["references"], [])
+            exact = lookup(
+                GUIDES, "Will my 5.0.0-PTU.13429580 credits transfer to LIVE?", db_path=self.db,
+            )
+            self.assertEqual(exact["requested_game_build"], "5.0.0-ptu.13429580")
+            self.assertEqual(exact["status"], "no_matching_evidence")
+            self.assertEqual(exact["references"], [])
+            verb = lookup(GUIDES, "Can I transfer my residence to live in Nyx?", db_path=self.db)
+            self.assertIsNone(verb["requested_game_build"])
+
     def test_live_launch_questions_retrieve_reviewed_evidence_offline(self):
         cases = (
             ("Did 5.0 LIVE wipe my progress?", "Long Term Persistence"),

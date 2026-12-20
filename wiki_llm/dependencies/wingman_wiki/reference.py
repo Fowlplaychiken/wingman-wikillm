@@ -19,6 +19,36 @@ _REVIEW = re.compile(r"^Reviewed ([0-9]{4}-[0-9]{2}-[0-9]{2})\.$")
 _BUILD = re.compile(r"^Game build:\s*([A-Za-z0-9][A-Za-z0-9._-]{0,63})\s*$")
 _QUERY_WORD = re.compile(r"(?:[0-9]+(?:\.[0-9]+){1,3}|[a-zA-Z][a-zA-Z0-9-]{1,})")
 _CHANNEL = r"(?:e?ptu|live)"
+_CHANNEL_LABEL = re.compile(r"\b(?:(?i:e?ptu)|LIVE|(?i:live)(?=\s+(?i:servers?|build|patch)\b))\b")
+_TRANSFER_CHANNEL = re.compile(
+    rf"\b(?P<channel>{_CHANNEL})\b(?:\s+(?:servers?|channel|build|release|version)\b)?",
+    re.I,
+)
+_TRANSFER_ACTION = re.compile(
+    r"\b(?:transfer(?:s|red|ring)?|cop(?:y|ies|ied|ying)|carr(?:y|ies|ied|ying)[ -]+over)\b",
+    re.I,
+)
+_TRANSFER_SUBJECT = re.compile(
+    r"\b(?:a?uec|credits?|progress(?:ion)?|accounts?|saves?|characters?|ships?|equipment|rentals?|"
+    r"items?|inventory|gear|currency|stuff|anything|everything)\b",
+    re.I,
+)
+_TRANSFER_ALIASES = {
+    "progression": "progress", "save": "progress", "saves": "progress", "anything": "progress",
+    "everything": "progress", "character": "progress", "characters": "progress", "credit": "credits",
+    "auec": "credits", "currency": "credits", "ship": "ships", "rental": "rentals", "item": "equipment",
+    "items": "equipment", "inventory": "equipment", "gear": "equipment", "stuff": "equipment",
+}
+_TRANSFER_TO = re.compile(r"\b(?:to|into|onto)\s+(?:the\s+)?$", re.I)
+_TRANSFER_FROM = re.compile(r"\b(?:from|on|in|out of)\s+(?:the\s+)?$", re.I)
+_TRANSFER_END = re.compile(r"^\s*(?:$|[?!.,;]|\b(?:from|after|before|if|when|once|in alpha)\b)", re.I)
+_TRANSFER_UNRELATED = re.compile(
+    r"[,;!?\n]|\.(?!\d)|\b(?:compar(?:e|es|ing|ison)|differ(?:ent|ences?|s)?|between|versus|vs|but|or)\b",
+    re.I,
+)
+_TRANSFER_POSSESSIVE = re.compile(r"^(?:['’]s)?\s+", re.I)
+_COPY_ACCOUNT_AFTER = re.compile(r"^\s+(?:(?:my|our|the|an?)\s+)?(?:live\s+)?accounts?\b", re.I)
+_COPY_ACCOUNT_BEFORE = re.compile(r"\baccounts?\s+(?:(?:be|get)\s+)?$", re.I)
 _ALPHA_5_SHORT_NAMES = {
     "5.0.0": "5.0",
     "5.0.0-live": "5.0-live",
@@ -198,6 +228,59 @@ def _build_key(value: object) -> str | None:
     return match["number"] + (f"-{channel}" if channel else "") + (match["revision"] or "")
 
 
+def _scope_transfer(query: str) -> tuple[str, str | None, bool]:
+    """Resolve the evidence channel for a single directed transfer question."""
+    if (len(query) > _MAX_QUERY_BYTES or not _TRANSFER_SUBJECT.search(query)
+            or _TRANSFER_UNRELATED.search(query.rstrip(" ?!."))):
+        return query, None, False
+    labels = list(_TRANSFER_CHANNEL.finditer(query))
+    if {label["channel"].lower() for label in labels} != {"ptu", "live"} or len(labels) != 2:
+        return query, None, False
+    actions = list(_TRANSFER_ACTION.finditer(query))
+    if len(actions) != 1:
+        return query, None, False
+    action = actions[0]
+    # Detect roles around the complete build label, while preserving any
+    # explicitly versioned label for the existing build conflict checks.
+    versions = {
+        match.start(role): match
+        for match in _INLINE_BUILD.finditer(query)
+        for role in ("before", "after")
+        if match[role]
+    }
+    starts = {label.start(): versions[label.start()].start("build") if label.start() in versions
+              else label.start() for label in labels}
+    destinations = [label for label in labels if _TRANSFER_TO.search(query[:starts[label.start()]])]
+    if len(destinations) != 1:
+        return query, None, False
+    destination = destinations[0]
+    source = next(label for label in labels if label is not destination)
+    destination_version = versions.get(destination.start())
+    destination_end = max(destination.end(), destination_version.end() if destination_version else 0)
+    source_version = versions.get(source.start())
+    source_end = max(source.end(), source_version.end() if source_version else 0)
+    if action.end() > destination.start() or not _TRANSFER_END.match(query[destination_end:]):
+        return query, None, False
+    if not (_TRANSFER_FROM.search(query[:starts[source.start()]]) or
+            (source.start() < destination.start()
+             and _TRANSFER_SUBJECT.match(_TRANSFER_POSSESSIVE.sub("", query[source_end:])))):
+        return query, None, False
+
+    forward = source["channel"].lower() == "ptu"
+    if forward:
+        omitted = destination
+    elif action[0].lower().startswith("cop") and (
+        _COPY_ACCOUNT_AFTER.match(query[action.end():]) or _COPY_ACCOUNT_BEFORE.search(query[:action.start()])
+    ):
+        # Account copying is documented as a PTU setup procedure.
+        omitted = source
+    else:
+        raise ValueError("conflicting_game_builds")
+    if omitted.start() in versions:
+        return query, None, False
+    return query[:omitted.start()] + " " + query[omitted.end():], "ptu", forward
+
+
 def scope_query(query: str, game_build: str | None) -> tuple[str, str | None]:
     """Keep version words out of full-text ranking. Never loosen a requested build."""
     query = query.strip()
@@ -205,10 +288,10 @@ def scope_query(query: str, game_build: str | None) -> tuple[str, str | None]:
     if game_build is not None and scope is None:
         raise ValueError("invalid_game_build")
 
-    inline_channel = False
+    query, transfer_channel, normalize_transfer = _scope_transfer(query)
 
     def extract(match):
-        nonlocal scope, inline_channel
+        nonlocal scope
         label = match["build"].lower()
         if not (match["cue"] or match["before"] or match["after"] or label.startswith("v")
                 or label.count(".") >= 2 or label.endswith(".0") or match.start() == 0
@@ -217,8 +300,6 @@ def scope_query(query: str, game_build: str | None) -> tuple[str, str | None]:
         key = _build_key(label)
         if key is None:
             raise ValueError("invalid_game_build")
-        if match["before"] or match["after"]:
-            inline_channel = True
         if scope and scope != key:
             # A tool may pass just the version or spell the Alpha 5 release
             # differently from the player. Keep numbered revisions exact.
@@ -233,23 +314,24 @@ def scope_query(query: str, game_build: str | None) -> tuple[str, str | None]:
         return " "
 
     topic = _INLINE_BUILD.sub(extract, query).strip()
-    # A second channel after "5.0 PTU" can be a destination, as in
-    # "will my 5.0 PTU credits transfer to LIVE?" Keep the named source.
-    if not inline_channel:
-        labels = re.compile(r"\b(?:(?i:e?ptu)|LIVE|(?i:live)(?=\s+(?i:servers?|build|patch)\b))\b")
-        channels = {match[0].lower() for match in labels.finditer(topic)}
-        if len(channels) > 1:
+    channels = {match[0].lower() for match in _CHANNEL_LABEL.finditer(topic)}
+    if transfer_channel:
+        channels.add(transfer_channel)
+    if len(channels) > 1:
+        raise ValueError("conflicting_game_builds")
+    if channels:
+        channel = channels.pop()
+        version = re.fullmatch(_VERSION, scope or "")
+        if not scope:
+            scope = channel
+        elif version and not version["after"]:
+            scope = f"{scope}-{channel}"
+        elif (version["after"] if version else scope) != channel:
             raise ValueError("conflicting_game_builds")
-        if channels:
-            channel = channels.pop()
-            version = re.fullmatch(_VERSION, scope or "")
-            if not scope:
-                scope = channel
-            elif version and not version["after"]:
-                scope = f"{scope}-{channel}"
-            elif (version["after"] if version else scope) != channel:
-                raise ValueError("conflicting_game_builds")
-            topic = labels.sub(" ", topic).strip()
+        topic = _CHANNEL_LABEL.sub(" ", topic).strip()
+    if normalize_transfer:
+        topic = _TRANSFER_ACTION.sub("transfer", topic, count=1)
+        topic = _TRANSFER_SUBJECT.sub(lambda match: _TRANSFER_ALIASES.get(match[0].lower(), match[0]), topic)
     return topic, scope
 
 
