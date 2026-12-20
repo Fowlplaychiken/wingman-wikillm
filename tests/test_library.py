@@ -170,6 +170,29 @@ class OfflineLibraryTests(unittest.TestCase):
                 self.assertTrue(row["citation"].endswith("star-citizen-alpha-5-0-live-release-notes"))
                 self.assertEqual(row["game_build"], "5.0.0-LIVE")
 
+    def test_separated_channel_respects_the_players_question_offline(self):
+        def ask(text, build):
+            return lookup(GUIDES, text, build, self.db)
+
+        with patch.object(socket, "socket", side_effect=AssertionError("network access")):
+            for channel, supplied in (("PTU", "5.0.0-LIVE"), ("LIVE", "5.0-PTU"),
+                                      ("ePTU", "5.0-LIVE"), ("PTU", "5.0.0-LIVE.12345")):
+                question = f"How do I enable Game Telemetry on the {channel} in Alpha 5.0?"
+                result = ask(question, supplied)
+                self.assertEqual(result.get("reason"), "conflicting_game_builds", (channel, supplied))
+                self.assertFalse(result.get("references"))
+                self.assertFalse(result.get("discovery_links"))
+            self.assertEqual(ask("Can I use StarDeck on the PTU?", "5.0-LIVE").get("reason"),
+                             "conflicting_game_builds")
+            self.assertEqual(ask("Does this affect the live servers?", "5.0-PTU").get("reason"),
+                             "conflicting_game_builds")
+            self.assertEqual(ask("What changed between PTU and LIVE?", "5.0-LIVE").get("reason"),
+                             "conflicting_game_builds")
+            self.assertIsNone(ask("Where can I live in Nyx?", None)["requested_game_build"])
+            matched = ask("How do I enable Game Telemetry on LIVE in Alpha 5.0?", "5.0.0-LIVE")
+            self.assertIn("127.0.0.1:2942", matched["references"][0]["excerpt"])
+            self.assertFalse(ask("Game Telemetry on LIVE in Alpha 5.0", "5.0.0-LIVE.12345").get("references"))
+
     def test_live_launch_questions_retrieve_reviewed_evidence_offline(self):
         cases = (
             ("Did 5.0 LIVE wipe my progress?", "Long Term Persistence"),
