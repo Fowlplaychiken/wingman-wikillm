@@ -205,8 +205,10 @@ def scope_query(query: str, game_build: str | None) -> tuple[str, str | None]:
     if game_build is not None and scope is None:
         raise ValueError("invalid_game_build")
 
+    inline_channel = False
+
     def extract(match):
-        nonlocal scope
+        nonlocal scope, inline_channel
         label = match["build"].lower()
         if not (match["cue"] or match["before"] or match["after"] or label.startswith("v")
                 or label.count(".") >= 2 or label.endswith(".0") or match.start() == 0
@@ -215,6 +217,8 @@ def scope_query(query: str, game_build: str | None) -> tuple[str, str | None]:
         key = _build_key(label)
         if key is None:
             raise ValueError("invalid_game_build")
+        if match["before"] or match["after"]:
+            inline_channel = True
         if scope and scope != key:
             # A tool may pass just the version or spell the Alpha 5 release
             # differently from the player. Keep numbered revisions exact.
@@ -229,14 +233,23 @@ def scope_query(query: str, game_build: str | None) -> tuple[str, str | None]:
         return " "
 
     topic = _INLINE_BUILD.sub(extract, query).strip()
-    # A channel may be separated from its version: "on the PTU in Alpha 5.0".
-    if scope is None or re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}[a-z]?", scope):
-        # Uppercase LIVE is a channel. Lowercase 'live' is also an ordinary verb.
-        channels = {word.lower() for word in re.findall(r"\b(?:(?i:e?ptu)|LIVE)\b", topic)}
-        if len(channels) == 1:
+    # A second channel after "5.0 PTU" can be a destination, as in
+    # "will my 5.0 PTU credits transfer to LIVE?" Keep the named source.
+    if not inline_channel:
+        labels = re.compile(r"\b(?:(?i:e?ptu)|LIVE|(?i:live)(?=\s+(?i:servers?|build|patch)\b))\b")
+        channels = {match[0].lower() for match in labels.finditer(topic)}
+        if len(channels) > 1:
+            raise ValueError("conflicting_game_builds")
+        if channels:
             channel = channels.pop()
-            scope = f"{scope}-{channel}" if scope else channel
-            topic = re.sub(rf"\b{channel}\b", " ", topic, flags=re.I).strip()
+            version = re.fullmatch(_VERSION, scope or "")
+            if not scope:
+                scope = channel
+            elif version and not version["after"]:
+                scope = f"{scope}-{channel}"
+            elif (version["after"] if version else scope) != channel:
+                raise ValueError("conflicting_game_builds")
+            topic = labels.sub(" ", topic).strip()
     return topic, scope
 
 
