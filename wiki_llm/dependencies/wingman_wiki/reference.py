@@ -6,6 +6,7 @@ import os
 import re
 import sqlite3
 from contextlib import closing
+from datetime import date
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -59,6 +60,15 @@ _VERSION = (
     rf"(?:(?P<before>{_CHANNEL})[ _-]+)?v?(?P<number>[0-9]+(?:\.[0-9]+){{1,3}}[a-z]?)"
     rf"(?:[ _-]+(?P<after>{_CHANNEL})(?P<revision>\.[0-9]+)?)?"
 )
+# A named companion release is part of the topic. It cannot select a Star
+# Citizen patch. Retain the exact product and version when matching a guide.
+_COMPANION_RELEASE = re.compile(
+    r"\b(?P<product>versemfd|verseguide desktop|wingman(?: ai| navigation| controls| flight)?"
+    r"|wailing wilma|sc radio|enhanced timers|wikillm|gameglass)"
+    r"\s+(?:version\s+)?v?(?P<number>[0-9]+(?:\.[0-9]+){1,3}[a-z]?)"
+    r"(?![\w-]|\.\w|\s+(?:e?ptu|live)\b)",
+    re.I,
+)
 _INLINE_BUILD = re.compile(
     rf"(?<![\w.-])(?:(?P<cue>patch|alpha|build|version|in|for|on|since|from|as of|with)[ -]+)?"
     rf"(?![0-9]+\.[0-9]+\s*(?:%|°|(?:km|m|scu|au|ms|s|l|g|kg|hz|fps|seconds?|minutes?|hours?)\b))"
@@ -91,6 +101,24 @@ def _eligible_public_citation(url: str) -> bool:
     }:
         return False
     return parsed.scheme == "https" and not parsed.query and not parsed.fragment
+
+
+def _companion_releases(text: str) -> set[tuple[str, str]]:
+    return {(m["product"].lower().removesuffix(" ai"), m["number"].lower())
+            for m in _COMPANION_RELEASE.finditer(text)}
+
+
+def match_companion_versions(query: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """A keyword hit like Wingman's Hangar is not evidence of a software release."""
+    requested = _companion_releases(query)
+    if not requested:
+        return rows
+    return [
+        row for row in rows
+        if requested.issubset(_companion_releases(
+            " ".join(str(row.get(field) or "") for field in ("title", "section", "excerpt"))
+        ))
+    ]
 
 
 def _query_terms(query: object) -> tuple[str, ...]:
@@ -155,6 +183,10 @@ def _parse_game_page(
     if not title or title != indexed_title or _REVIEW.fullmatch(lines[2]) is None:
         return ()
     reviewed = _REVIEW.fullmatch(lines[2]).group(1)
+    try:
+        date.fromisoformat(reviewed)
+    except ValueError:
+        return ()
     body = "\n".join(lines[3:]).strip()
     if body.startswith("Game build:"):
         first, separator, remaining = body.partition("\n\n")
@@ -213,6 +245,27 @@ def _parse_game_page(
                 "page_url": links[0] if links else citation, "links": links,
             })
     return tuple(parsed)
+
+
+def guide_status(wiki_root: Path) -> dict[str, object]:
+    """Report dates from the shipped references independently of online updates."""
+    base = Path(wiki_root)
+    try:
+        entries = _indexed_pages(base)
+    except (OSError, UnicodeError, ValueError):
+        return {"status": "unavailable", "reviewed": {}, "unreadable": []}
+    reviewed, unreadable = {}, []
+    for slug, title, _ in entries:
+        try:
+            rows = _parse_game_page(slug, title, _decode(base / slug, _MAX_PAGE_BYTES))
+            if rows:
+                reviewed[title] = rows[0]["reviewed"]
+                continue
+        except (OSError, UnicodeError, ValueError):
+            pass
+        unreadable.append(title)
+    return {"status": "partial" if unreadable else "ready",
+            "reviewed": reviewed, "unreadable": unreadable}
 
 
 def _build_key(value: object) -> str | None:
@@ -289,9 +342,12 @@ def scope_query(query: str, game_build: str | None) -> tuple[str, str | None]:
         raise ValueError("invalid_game_build")
 
     query, transfer_channel, normalize_transfer = _scope_transfer(query)
+    app_numbers = {m.start("number") for m in _COMPANION_RELEASE.finditer(query)}
 
     def extract(match):
         nonlocal scope
+        if match.start("number") in app_numbers:
+            return match[0]
         label = match["build"].lower()
         if not (match["cue"] or match["before"] or match["after"] or label.startswith("v")
                 or label.count(".") >= 2 or label.endswith(".0") or match.start() == 0
@@ -396,6 +452,7 @@ class WikiReference:
         }.get(requested_build)
         try:
             topics = _indexed_pages(Path(wiki_root))
+            releases = _companion_releases(query)
             candidates = []
             for slug, title, summary in topics:
                 try:
@@ -408,6 +465,8 @@ class WikiReference:
                         text=section["text"], summary=summary,
                     )
                     if not matched or matched < min(2, len(terms)):
+                        continue
+                    if releases and not releases.issubset(_companion_releases(section["text"])):
                         continue
                     scoped_build = section["game_build"]
                     if not build_matches(scoped_build, requested_build) and not (
@@ -595,14 +654,19 @@ class WikiReference:
                 ).fetchone()
                 if has_vocabulary:
                     body_rows = connection.execute(
-                        "SELECT catalog_search.url, catalog_search.title, catalog_search.publisher "
-                        "FROM page_vocabulary "
-                        "JOIN page_sources ON page_sources.pageid = page_vocabulary.rowid "
-                        "JOIN wiki_urls ON wiki_urls.url = page_sources.url "
-                        "JOIN catalog_search ON catalog_search.url = page_sources.url "
-                        "WHERE page_vocabulary MATCH ? AND wiki_urls.status != 'removed' "
-                        "AND page_sources.publisher = 'Star Citizen Wiki' "
-                        "ORDER BY bm25(page_vocabulary), catalog_search.title LIMIT ?",
+                        # Materialize the ranked matches once. Joining both FTS tables
+                        # directly can repeat the full-text search for every catalog URL.
+                        """WITH hits AS MATERIALIZED (
+                            SELECT page_sources.url AS url, bm25(page_vocabulary) AS relevance
+                            FROM page_vocabulary
+                            JOIN page_sources ON page_sources.pageid = page_vocabulary.rowid
+                            JOIN wiki_urls ON wiki_urls.url = page_sources.url
+                            WHERE page_vocabulary MATCH ? AND wiki_urls.status != 'removed'
+                            AND page_sources.publisher = 'Star Citizen Wiki'
+                        )
+                        SELECT catalog_search.url, catalog_search.title, catalog_search.publisher
+                        FROM catalog_search JOIN hits ON hits.url = catalog_search.url
+                        ORDER BY hits.relevance, catalog_search.title LIMIT ?""",
                         (match, limit),
                     ).fetchall()
                 else:

@@ -12,6 +12,25 @@ from wiki_llm.dependencies.wingman_wiki.library import lookup, record_note
 
 
 class DistributionPrivacyTests(unittest.TestCase):
+    def test_installed_cockpit_guide_and_readme_work_from_the_zip(self):
+        from wiki_llm.dependencies.wingman_wiki.reference import guide_status
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            with zipfile.ZipFile(build.build(target / "dist")) as bundle:
+                bundle.extractall(target)
+            skill = target / "wiki_llm"
+            guide = "guides/cockpit-companions.md"
+            readme = (skill / "README.md").read_text(encoding="utf-8")
+            self.assertIn("](" + guide + ")", readme)
+            self.assertTrue((skill / "logo.png").read_bytes().startswith(b"\x89PNG"))
+            self.assertEqual(guide_status(skill / "guides")["status"], "ready")
+            page = skill / guide
+            page.write_text(re.sub(r"Reviewed \d{4}-\d\d-\d\d", "Reviewed 2026-02-30",
+                                   page.read_text(encoding="utf-8")), encoding="utf-8")
+            status = guide_status(skill / "guides")
+            self.assertEqual(status["status"], "partial")
+            self.assertEqual(status["unreadable"], ["Cockpit displays and voice controls"])
+
     def test_release_excludes_operator_notes_even_inside_checkout(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

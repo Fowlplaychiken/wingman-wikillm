@@ -20,9 +20,10 @@ FILES = (
     "guides/environmental-indicators.md", "guides/engineering-displays.md",
     "guides/getting-started-flight.md", "guides/industrial-careers.md",
     "guides/missions-survival-exploration.md", "guides/wingman-modules.md", "guides/alpha-5.md",
+    "guides/cockpit-companions.md",
 )
 # Repository-owned binary assets are deliberately separate from UTF-8 sources.
-BINARY_FILES = ("docs/field-guide.webp",)
+BINARY_FILES = ("docs/field-guide.webp", "logo.png")
 DOCUMENTS = ("README.md", "LICENSE", "docs/sources.md")
 
 
@@ -36,7 +37,10 @@ def package_members(version):
             content = content.replace("wingman_wiki.", namespace + ".")
         members[name.replace("dependencies/wingman_wiki/", f"dependencies/{namespace}/")] = content.encode()
     for name in DOCUMENTS:
-        members[name] = (ROOT / name).read_text(encoding="utf-8").encode()
+        document = (ROOT / name).read_text(encoding="utf-8")
+        if name == "README.md":
+            document = document.replace("](wiki_llm/guides/", "](guides/")
+        members[name] = document.encode()
     for name in BINARY_FILES:
         members[name] = (ROOT / name).read_bytes()
     return members
