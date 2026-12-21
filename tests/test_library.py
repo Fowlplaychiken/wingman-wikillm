@@ -291,6 +291,7 @@ class OfflineLibraryTests(unittest.TestCase):
             ("Why are my VerseMFD tabs hard to tap on iPhone?", None, "four large tabs at the top"),
             ("The iPhone Home indicator covers my bottom tabs", None, "Swipe sideways"),
             ("How do I reopen my VerseMFD display after a restart?", None, "Show button"),
+            ("GameGlass stuck on signing in on my iPhone", None, "same GameGlass account you use for Hub"),
             ("Can I use a phone for VerseMFD without a browser bar?", None, "Add to Home Screen"),
             ("How do I use GameGlass on iOS 18.3.2.", None, "app.gameglass.gg"),
             ("Wingman AI 3.2.16 telemetry on Star Citizen 5.0 LIVE with iPadOS 18.3.2",

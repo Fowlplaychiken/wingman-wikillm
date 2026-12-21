@@ -34,6 +34,10 @@ Open both displays on the same device and switch between their home screen icons
 
 On the phone, open [app.gameglass.gg](https://app.gameglass.gg/) in Safari. Tap Share, then Add to Home Screen. Launch the icon and sign in with your GameGlass account. Run GameGlass Hub on the gaming PC and use the same network. The web app works without an App Store download. GameGlass lists iOS 13 and Safari 13 or later. [Browser setup](https://support.gameglass.gg/en/articles/7231455-connect-to-gameglass-from-your-touchscreen-device) · [Minimum requirements](https://support.gameglass.gg/en/articles/7231929-minimum-requirements)
 
+## Why is GameGlass stuck on Signing In on my iPhone?
+
+Open [app.gameglass.gg](https://app.gameglass.gg/) in Safari and sign in with the same GameGlass account you use for Hub. If Safari works, keep using the web app or update GameGlass in the [App Store](https://apps.apple.com/us/app/gameglass/id1456188473). Older iPhone versions had fixes for cookies and single sign-on. If both versions stall, check [service status](https://status.gameglass.gg/) and [GameGlass sign-in help](https://support.gameglass.gg/en/articles/13267368-problems-or-errors-while-signing-in). Pairing VerseMFD again will not fix a GameGlass login.
+
 ## Why do my screens switch tabs together?
 
 Each tablet shows one display. Press and hold the screen and choose Pick another MFD. Select Pilot on one and Operations on another to keep the same tabs with independent selection. Flight Deck switches pages automatically. Use the native [GameGlass](https://gameglass.gg/) app for your Shards. [Display choices](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/layout/README.md)
