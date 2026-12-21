@@ -6,13 +6,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urldefrag, urlsplit
 
-from . import corpus
+from . import corpus, note_recall
 from .json_feeds import feed_db_path, feed_status as api_status
 from .coverage import SQLITE_WHITESPACE, full_pages, renamed_articles, verify_inventory
 from .snapshots import read_snapshot_page, search_snapshots
 from .web_sources import in_scope, queue_inventory_urls, read_web_page, search_web_sources, web_coverage
 from .reference import (
-    WikiReference, _build_key, _query_terms, build_matches, community_db_path,
+    WikiReference, _build_key, _note_terms, _query_terms, build_matches, community_db_path,
     match_companion_versions, scope_query,
 )
 
@@ -29,12 +29,14 @@ CREATE VIRTUAL TABLE IF NOT EXISTS current_notes USING fts5(
 
 
 def record_note(slug, title, finding, *, status, source=None, game_build=None,
-                previous_revision=0, db_path=None, automatic=False):
+                previous_revision=0, db_path=None, automatic=False, aliases=None, related=None):
     """Append one revision. Parallel changes cannot overwrite one another."""
     if not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) or len(slug) > 100:
         raise ValueError("Use a short topic ID such as aberdeen-visibility.")
     if status not in {"draft", "reviewed", "withdrawn"}:
         raise ValueError("Select draft, reviewed or withdrawn.")
+    if type(automatic) is not bool or (automatic and status != "draft"):
+        raise ValueError("Automatic observations can only be drafts.")
     if not isinstance(title, str) or not 1 <= len(title.strip()) <= 180:
         raise ValueError("Give the note a short title.")
     if not isinstance(finding, str) or not 1 <= len(finding.strip()) <= 4000:
@@ -55,13 +57,14 @@ def record_note(slug, title, finding, *, status, source=None, game_build=None,
     db_path = community_db_path(db_path)
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(db_path)) as db, db:
-        db.executescript(_SCHEMA)
+        db.executescript(_SCHEMA + note_recall.SCHEMA)
         db.execute("BEGIN IMMEDIATE")
         latest = db.execute("""SELECT revision,title,finding,source,game_build,status
             FROM note_revisions WHERE slug=? ORDER BY revision DESC LIMIT 1""", (slug,)).fetchone()
         current = latest[0] if latest else 0
         content = (title.strip(), finding.strip(), source or None, game_build or None, status)
-        if latest and latest[1:] == content and (
+        context = note_recall.revision_context(db, slug, status, game_build, aliases, related)
+        if latest and latest[1:] == content and context == note_recall.context_at(db, slug, current) and (
             previous_revision == current - 1 or (status == "draft" and previous_revision == current)
         ):
             return {"topic": slug, "revision": current, "status": status, "unchanged": True}
@@ -81,6 +84,7 @@ def record_note(slug, title, finding, *, status, source=None, game_build=None,
         if status != "draft":
             db.execute("DELETE FROM current_notes WHERE slug=?", (slug,))
             if status == "reviewed":
+                note_recall.save_context(db, slug, revision, context, game_build, related is not None)
                 db.execute("INSERT INTO current_notes VALUES(?,?,?)", (slug, title, finding))
     return {"topic": slug, "revision": revision, "status": status}
 
@@ -99,13 +103,13 @@ def _read(db_path, sql, args, table):
 
 def note_topics(query, db_path=None):
     """Find existing private topic IDs, including drafts, before proposing an edit."""
-    terms = _query_terms(query)[:8]
+    terms = _note_terms(query)[:8] if _query_terms(query) else []
     if not terms:
         return []
     title = " ".join(query.lower().split())
     slug = re.sub(r"[^a-z0-9]+", "-", title).strip("-")
     match = " + ".join("(instr(lower(n.title || ' ' || n.slug), ?) > 0)" for _ in terms)
-    return _read(db_path, f"""WITH matches AS (
+    direct = _read(db_path, f"""WITH matches AS (
         SELECT n.slug,n.title,n.revision,n.status,n.game_build,
                (n.slug=? OR lower(n.title)=?) AS exact, {match} AS hits
         FROM note_revisions n WHERE n.revision=(
@@ -115,12 +119,13 @@ def note_topics(query, db_path=None):
       WHERE exact OR (hits>=? AND status!='withdrawn')
       ORDER BY exact DESC,hits DESC,slug LIMIT 6""",
                  (slug, title, *terms, min(2, len(terms))), "note_revisions")
+    names = note_recall.topics(query, db_path)
+    seen = {entry["slug"] for entry in names}
+    return (names + [entry for entry in direct if entry["slug"] not in seen])[:6]
 
 
 def note_history(slug, db_path=None, before=None):
-    return _read(db_path, """SELECT * FROM note_revisions WHERE slug=?
-                 AND (? IS NULL OR revision < ?) ORDER BY revision DESC LIMIT 10""",
-                 (slug, before, before), "note_revisions")
+    return note_recall.history(slug, db_path, before)
 
 
 def _source_changes(references, db_path):
@@ -408,9 +413,10 @@ def library_status(db_path=None, *, include_star_citizen=True, roots=(), feeds=(
     return status
 
 
-def lookup(guides: Path, query: str, game_build=None, db_path=None, *, include_star_citizen=True, roots=(), feeds=()):
+def lookup(guides: Path, query: str, game_build=None, db_path=None, *, include_star_citizen=True,
+           roots=(), feeds=(), notes_only=False):
     db_path = community_db_path(db_path)
-    if not _query_terms(query):
+    if type(notes_only) is not bool or not _query_terms(query):
         return {"status": "invalid_query", "references": [], "discovery_links": []}
     try:
         query, game_build = scope_query(query, game_build)
@@ -419,20 +425,28 @@ def lookup(guides: Path, query: str, game_build=None, db_path=None, *, include_s
     terms = _query_terms(query)
     if not terms:
         query, terms = "overview", ("overview",)
+    notes, choices = note_recall.search(query, game_build, db_path)
+    manual, titles = WikiReference.resolve_notes(db_path.parent / "notes", query, game_build=game_build)
+    if (any(r.get("matched_by") == "alias" for r in manual)
+            and any(r.get("matched_by") == "alias" for r in notes)):
+        titles = sorted({r["title"] for r in manual + notes}, key=str.casefold)
+        choices = notes
+    if titles or choices:
+        return {"status": "ambiguous_note_alias", "note_titles": titles or [r["title"] for r in choices],
+                "note_topics": [{"slug": r["slug"], "title": r["title"], "game_build": r["game_build"]}
+                                for r in choices],
+                "reason": "Ask the player which note they mean. Look it up by topic ID or full title.",
+                "requested_game_build": game_build, "live_state": False,
+                "references": [], "discovery_links": []}
+    if notes_only:
+        references = match_companion_versions(query, notes + manual)
+        _source_changes(references, db_path)
+        for _, path in _api_libraries(db_path, feeds):
+            _source_changes(notes, path)
+        return {"status": "reference" if references else "no_matching_evidence",
+                "requested_game_build": game_build, "live_state": False,
+                "references": references, "discovery_links": []}
     curated = WikiReference.search_curated(guides, query, game_build=game_build) if include_star_citizen else {}
-    match = " OR ".join('"' + term + '"' for term in terms)
-    notes = _read(db_path, """
-        SELECT n.slug, n.title, n.finding AS excerpt, n.source AS citation, n.game_build,
-               n.revision, n.recorded_at FROM current_notes JOIN note_revisions n
-          ON n.slug=current_notes.slug AND n.revision=(
-              SELECT max(r.revision) FROM note_revisions r WHERE r.slug=n.slug AND r.status!='draft')
-        WHERE current_notes MATCH ? AND build_matches(n.game_build,?)
-        ORDER BY current_notes.rank, n.slug LIMIT 3""",
-        (match, game_build), "current_notes")
-    for row in notes:
-        row["source_kind"] = "reviewed_local_note" if row["citation"] else "local_observation"
-        row["live_state"] = False
-    manual = WikiReference.search_notes(db_path.parent / "notes", query, game_build=game_build)
     cached = WikiReference.search_community(query, db_path) if include_star_citizen and game_build is None else []
     articles = search_snapshots(query, db_path, allow_url=lambda url: _selected(url, include_star_citizen, roots),
                                 game_build=game_build)

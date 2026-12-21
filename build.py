@@ -11,6 +11,7 @@ FILES = (
     "__init__.py", "__main__.py", "main.py", "default_config.yaml",
     "dependencies/wingman_wiki/__init__.py", "dependencies/wingman_wiki/reference.py",
     "dependencies/wingman_wiki/library.py", "dependencies/wingman_wiki/corpus.py",
+    "dependencies/wingman_wiki/note_recall.py",
     "dependencies/wingman_wiki/refresh.py", "dependencies/wingman_wiki/web_sources.py",
     "dependencies/wingman_wiki/publisher_licenses.py",
     "dependencies/wingman_wiki/snapshots.py", "dependencies/wingman_wiki/sc_archive.py",
