@@ -255,6 +255,11 @@ class OfflineLibraryTests(unittest.TestCase):
             ("Why is the song title missing on SC Radio 0.2.9?", None, "song titles"),
             ("Why is the song title missing on SC Radio 0.2.10?", None, "song titles"),
             ("How do I lower SC Radio 0.2.10 during Discord calls?", None, "one quarter"),
+            ("How do I start Voice Comms 0.1.1 and VerseMFD together?", None, "Start VerseMFD and Voice Comms.cmd"),
+            ("Why can't Voice Comms 0.1.1 tell me who is speaking on Discord?", None, "approved Discord"),
+            ("How do I calibrate the Starmap with SetRouteAI 3.2.0?", None, "search bar"),
+            ("Why did Wingman Navigation 0.1.12 stop the flight director?", None, "seat change"),
+            ("Why can't I hear directions on VerseMFD 1.0.13?", None, "approved navigation bridge"),
             ("Why can't Voice Comms 0.1.0 tell me who is speaking on Discord?", None, "approved Discord"),
             ("How do I reconnect the Voice Comms panel?", None, "Restart the companion"),
             ("Can I use GameGlass and VerseMFD on my iPhone?", None, "GameGlass app for iPhone"),
@@ -274,7 +279,9 @@ class OfflineLibraryTests(unittest.TestCase):
             wrong = {"title": "Wingman's Hangar", "excerpt": "Volume 1.0.12"}
             with patch.object(WikiReference, "search_community", return_value=[wrong]), \
                  patch.object(WikiReference, "search_catalog", return_value=[wrong]):
-                for question in ("Voice Comms 0.1.1 speaking", "Wingman Controls 0.1.2 volume", "VerseMFD 1.0.120 spoken directions",
+                for question in ("Voice Comms 0.1.2 speaking", "Wingman Controls 0.1.2 volume",
+                                 "SetRouteAI 3.2.1 Starmap calibration", "VerseMFD 1.0.120 spoken directions",
+                                 "Wingman Navigation 0.1.120 flight director",
                                  "VerseMFD 1.0.12 and Wingman Controls 0.1.9",
                                  "Wingman AI 3.2.16 telemetry on Star Citizen 5.0 PTU"):
                     rejected = lookup(GUIDES, question, db_path=self.db)

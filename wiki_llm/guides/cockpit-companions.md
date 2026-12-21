@@ -36,19 +36,23 @@ Wingman Controls 0.1.3 and Wingman Controls 0.1.4 offer 20%, 40%, 60% and 80% vo
 
 ## Lower or silence my radio during Discord calls
 
-In SC Radio 0.2.10 enable **Let the Discord voice panel lower music**. Start the [Voice Comms](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice#readme) companion on the PC running VerseMFD. In Voice Comms 0.1.0 choose Lower for one quarter of the current music level, Silence for zero, or Off. SC Radio fades back to your latest volume. Desktop audio mode includes Discord notifications. Your game volume stays the same. [Radio preferences](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/usage.md#use-a-tablet)
+In SC Radio 0.2.10 enable **Let the Discord voice panel lower music**. Start the [Voice Comms](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice#readme) companion on the PC running VerseMFD. In the Voice Comms 0.1.0 panel, choose Lower for one quarter of the current music level, Silence for zero, or Off. SC Radio fades back to your latest volume. Desktop audio mode includes Discord notifications. Your game volume stays the same. [Radio preferences](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/usage.md#use-a-tablet)
 
 ## Why does Voice Comms show audio instead of who is speaking on Discord?
 
-Voice Comms 0.1.0 reads app sound levels by default. It cannot identify a speaker or detect your microphone from them. Names need an [approved Discord application](https://docs.discord.com/developers/topics/oauth2#oauth2-scopes) and your consent. Mic and deafen controls need separate write access. Only allow controls on trusted displays because someone with panel access could unmute you. [Call view](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice/blob/NewRepo/docs/discord-access.md)
+Voice Comms 0.1.0 and Voice Comms 0.1.1 measure Discord’s playback volume by default. It cannot identify a speaker or detect your microphone from them. Names need an [approved Discord application](https://docs.discord.com/developers/topics/oauth2#oauth2-scopes) and your consent. Mic and deafen controls need separate write access. Only allow controls on trusted displays because someone with panel access could unmute you. [Call view](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice/blob/NewRepo/docs/discord-access.md)
+
+## How do I start VerseMFD and Voice Comms together?
+
+Extract the [Voice Comms 0.1.1 Windows download](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice/releases/tag/v0.1.1) and open **Start VerseMFD and Voice Comms.cmd**. It opens the Microsoft Store version of VerseMFD or connects to your running panel. Keep the Voice Comms 0.1.0 panel enabled under Add-ons. Quitting VerseMFD stops the companion. [Windows setup](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice/blob/NewRepo/docs/packaging.md)
 
 ## Reconnect the Voice Comms panel when the companion is disconnected
 
-Open VerseMFD, allow a single copy of Voice Comms 0.1.0 in Add-ons, and open Start Voice Comms.cmd from the extracted Windows folder. Restart the companion after quitting VerseMFD. Waiting for Discord audio means the meter has no matching playback session yet. Use the desktop Discord app on the same PC. [Windows setup](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice/blob/NewRepo/docs/packaging.md)
+Open VerseMFD and allow one Voice Comms 0.1.0 panel in Add-ons. Restart the companion with **Start Voice Comms.cmd** in the extracted Voice Comms 0.1.0 or Voice Comms 0.1.1 Windows folder. Waiting for Discord audio means the meter has no matching playback session yet. Use the desktop Discord app on the same PC. [Windows setup](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice/blob/NewRepo/docs/packaging.md)
 
 ## Set a flight timer, countdown or reminder
 
-Tap 5 min or 15 min on Timers, or say “In ten minutes, remind me to check the refinery.” The timer panel shows the next countdown and a bar during its last minute with Wingman Controls 0.1.3 and Wingman Controls 0.1.4. A scheduled Wilma report checks the readings available when it runs. Use Enhanced Timers in place of Wingman’s stock Timer to avoid duplicate commands. [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) · [Display controls](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.11)
+Tap 5 min or 15 min on Timers, or say “In ten minutes, remind me to check the refinery.” The timer panel shows the next countdown and a bar during its last minute with Wingman Controls 0.1.3 and Wingman Controls 0.1.4. A scheduled Wilma report checks the readings available when it runs. Use Enhanced Timers in place of Wingman’s stock Timer to avoid duplicate commands. [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) · [Display controls](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.12)
 
 ## See current ship warnings or check the last alert
 
@@ -62,9 +66,17 @@ A thruster light reports an instrument warning. It does not establish the exact 
 
 No. Wailing Wilma reports warnings. It cannot fly, fire weapons or deploy countermeasures. The optional flight director can give heading and altitude cues when it has a route and a confirmed pilot seat. You remain in control and must check the terrain. [Wailing Wilma](https://github.com/Fowlplaychiken/Wailing-Wilma) · [Flight director](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#optional-flight-director)
 
+## Why did the flight director stop?
+
+Wingman Navigation 0.1.12 ends cues when it detects a landing, seat change, jump or loss of flight data, even with GPS reminders off. Once you’re back in the pilot seat with fresh data and a current route, say “Start flight director.” You steer the ship. Height above the destination gives no guarantee of clearance along the route. [Flight director settings](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#optional-flight-director)
+
 ## Set GPS for a surface waypoint or a Starmap route
 
 For surface directions, ask Wingman Navigation to find a location in VerseGuide. Choose Directions, set your start and send it to VerseGuide Desktop. A saved bookmark opens its location. For the in-game Starmap, “Set my GPS to Lorville” needs the separate, calibrated SetRouteAI skill. Check the plotted route on the map. [Choose a destination](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#choose-a-destination)
+
+## How do I calibrate the Starmap for voice navigation?
+
+With SetRouteAI 3.2.0 enabled, focus Star Citizen and say “Calibrate Starmap.” Open your map and click the search bar. Type a destination in your current system and select its result. Click a blank spot above your ship or player icon. Close the map before asking Wingman Navigation to “Set my GPS to Daymar.” Check the route on the map. [SetRouteAI setup](https://github.com/astra-openclaw/wingman-set-route-ai/blob/a2a422daaa6f12bffcdc83cd7632ea7a939c178b/README.md)
 
 ## Refresh my GPS or update my location after a jump
 
@@ -72,9 +84,10 @@ Type /showlocation in Star Citizen chat to supply a new position. “Refresh my 
 
 ## Why can’t I hear spoken VerseGuide directions?
 
-On VerseMFD 1.0.12 and later, spoken directions need an approved navigation bridge. Ask “Check navigation setup.” Check the current Marketplace listing and the bridge permission in Add-ons. Desktop visuals and music controls work independently. On VerseMFD 1.0.11, use the compatible local bridge instructions. [Bridge setup](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
+On VerseMFD 1.0.12 and VerseMFD 1.0.13, spoken directions need an approved navigation bridge. Ask “Check navigation setup.” Check the current Marketplace listing and the bridge permission in Add-ons. Desktop visuals and music controls work independently. On VerseMFD 1.0.11, use the compatible local bridge instructions. [Bridge setup](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
 
 
 ## Revision history
 
+- 2026-12-21. Added the combined Windows launcher, Starmap calibration and flight director restart steps.
 - 2026-12-21. Added radio controls, Discord sound and voice permissions, warning displays, timers, navigation and independent screens.
