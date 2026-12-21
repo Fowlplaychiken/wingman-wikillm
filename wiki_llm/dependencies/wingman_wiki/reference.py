@@ -69,6 +69,12 @@ _COMPANION_RELEASE = re.compile(
     r"(?![\w-]|\.\w|\s+(?:e?ptu|live)\b)",
     re.I,
 )
+# A device version is context for a setup question, never the requested game patch.
+_DEVICE_RELEASE = re.compile(
+    r"\b(?:ios|ipados|android|fire ?os|safari)\s+(?:version\s+)?v?"
+    r"(?P<number>[0-9]+(?:\.[0-9]+){1,3})(?!\w|\.\w|[- ](?:e?ptu|live)\b)",
+    re.I,
+)
 _INLINE_BUILD = re.compile(
     rf"(?<![\w.-])(?:(?P<cue>patch|alpha|build|version|in|for|on|since|from|as of|with)[ -]+)?"
     rf"(?![0-9]+\.[0-9]+\s*(?:%|°|(?:km|m|scu|au|ms|s|l|g|kg|hz|fps|seconds?|minutes?|hours?)\b))"
@@ -342,7 +348,11 @@ def scope_query(query: str, game_build: str | None) -> tuple[str, str | None]:
         raise ValueError("invalid_game_build")
 
     query, transfer_channel, normalize_transfer = _scope_transfer(query)
-    app_numbers = {m.start("number") for m in _COMPANION_RELEASE.finditer(query)}
+    app_numbers = {
+        match.start("number")
+        for pattern in (_COMPANION_RELEASE, _DEVICE_RELEASE)
+        for match in pattern.finditer(query)
+    }
 
     def extract(match):
         nonlocal scope

@@ -6,13 +6,17 @@ Reviewed 2026-12-21.
 
 Install Wingman Navigation in [Wingman AI](https://www.wingman-ai.com/). The VerseMFD add-on called Wingman Controls connects your tablet to that skill on the same PC. Wingman Flight can supply seat and travel information. The separate Wingman Navigation bridge handles spoken VerseGuide directions. Enable only what you use. [Guide to the three add-ons](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#which-add-on-do-i-need)
 
-## Open a tablet or iPhone display full screen without an address bar
+## Open VerseMFD full screen on a phone or tablet without a browser address bar
 
 Open VerseMFD on a trusted network and enable Other devices. Pair using the address and code displayed on the PC. On iPhone, use Safari, choose Share, then Add to Home Screen. Turn on Open as Web App when offered. Launch the icon and pair there if asked. Pick Compact for a landscape phone. Keep separate displays for independent pages. [Pair a display](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/layout/README.md#pair-over-wi-fi) · [Apple’s web app instructions](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27)
 
 ## Can I use GameGlass and VerseMFD on one phone or tablet?
 
-Yes. Install the [GameGlass app for iPhone](https://apps.apple.com/us/app/gameglass/id1456188473) or the supported tablet app and connect it to GameGlass Hub on the PC. Open the VerseMFD home-screen icon to use the other display. Switch apps to change panels. A GameGlass Shard and a VerseMFD layout use separate systems. [GameGlass requirements](https://support.gameglass.gg/en/articles/7231929-minimum-requirements) · [VerseMFD pairing](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/layout/README.md#pair-over-wi-fi)
+Open both displays on the same device and switch between their home screen icons. Connect the [GameGlass app for iPhone](https://apps.apple.com/us/app/gameglass/id1456188473) or [app.gameglass.gg](https://app.gameglass.gg/) to GameGlass Hub. Pair VerseMFD separately using Other devices on the PC. A GameGlass Shard and a VerseMFD layout use separate systems. [Pair a VerseMFD display](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/layout/README.md#pair-over-wi-fi)
+
+## Use GameGlass in Safari or on the iPhone Home Screen without the App Store or an Apple account
+
+On the phone, open [app.gameglass.gg](https://app.gameglass.gg/) in Safari. Tap Share, then Add to Home Screen. Launch the icon and sign in with your GameGlass account. Run GameGlass Hub on the gaming PC and use the same network. The web app works without an App Store download. GameGlass lists iOS 13 and Safari 13 or later. [Browser setup](https://support.gameglass.gg/en/articles/7231455-connect-to-gameglass-from-your-touchscreen-device) · [Minimum requirements](https://support.gameglass.gg/en/articles/7231929-minimum-requirements)
 
 ## Why do my screens switch tabs together?
 
@@ -116,6 +120,7 @@ On VerseMFD 1.0.12 and VerseMFD 1.0.13, spoken directions need an approved navig
 
 ## Revision history
 
+- 2026-12-21. Added GameGlass web setup and the separate VerseMFD pairing step.
 - 2026-12-21. Added the account check for missing navigation readings after restart.
 - 2026-12-21. Added HUD setup, warning meanings, exposure settings and navigation bridge checks.
 - 2026-12-21. Added the combined Windows launcher, Starmap calibration and flight director restart steps.
