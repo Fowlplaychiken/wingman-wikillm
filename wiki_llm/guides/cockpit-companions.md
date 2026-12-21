@@ -4,7 +4,7 @@ Reviewed 2026-12-21.
 
 ## Which Wingman skill or VerseMFD module do I need?
 
-Install Wingman Navigation in [Wingman AI](https://www.wingman-ai.com/). The VerseMFD add-on called Wingman Controls connects your tablet to that skill on the same PC. Wingman Flight can supply seat and travel information. The separate Wingman Navigation bridge handles spoken VerseGuide directions. Enable only what you use. [Guide to the three add-ons](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#which-add-on-do-i-need)
+Install Wingman Navigation in [Wingman AI](https://www.wingman-ai.com/). The VerseMFD add-on called Wingman Controls connects your tablet to that skill on the same PC. Wingman Flight can supply seat and travel information when a build has no native reader. The separate Wingman Navigation bridge handles spoken VerseGuide directions. Enable only what you use. [Guide to the three add-ons](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#which-add-on-do-i-need)
 
 ## Open VerseMFD full screen on a phone or tablet without a browser address bar
 
@@ -92,7 +92,7 @@ No. Wailing Wilma reports warnings. It cannot fly, fire weapons or deploy counte
 
 ## Why did the flight director stop?
 
-Wingman Navigation 0.1.12, Wingman Navigation 0.1.13 and Wingman Navigation 0.1.14 stop giving cues after a detected landing, seat change, jump or loss of flight data, even with GPS reminders off. Once you’re back in the pilot seat with fresh data and a current route, say “Start flight director.” You steer the ship. Height above the destination gives no guarantee of clearance along the route. [Flight director settings](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#optional-flight-director)
+Wingman Navigation 0.1.15 stops giving cues after a detected landing, seat change, jump or loss of flight data, even with GPS reminders off. Once you’re back in the pilot seat with fresh data and a current route, say “Start flight director.” You steer the ship. Check terrain clearance along the route. This also applies to Wingman Navigation 0.1.12, Wingman Navigation 0.1.13 and Wingman Navigation 0.1.14. [Flight director settings](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#optional-flight-director)
 
 ## Set GPS for a surface waypoint or a Starmap route
 
@@ -108,7 +108,11 @@ Type /showlocation in Star Citizen chat to supply a new position. “Refresh my 
 
 ## Connect Wingman Navigation to VerseGuide
 
-With Wingman Navigation 0.1.13 or Wingman Navigation 0.1.14, install only one navigation bridge in VerseMFD. For VerseMFD 1.0.13, look for an approved **Wingman Navigation** listing in Marketplace. In Add-ons, open Modules, review the bridge and choose **Allow and start**. Ask “Check navigation setup.” If the listing is unavailable, Desktop overlays and tablet controls still work independently. [How to connect](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
+Install only one navigation bridge in VerseMFD for Wingman Navigation 0.1.15, Wingman Navigation 0.1.14 or Wingman Navigation 0.1.13. For VerseMFD 1.0.13, look for an approved **Wingman Navigation** listing in Marketplace. In Add-ons, open Modules, review the bridge and choose **Allow and start**. Ask “Check navigation setup.” If the listing is unavailable, Desktop overlays and tablet controls still work independently. [How to connect](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
+
+## Why does Wingman need the VerseGuide bridge if it already reads telemetry?
+
+Wingman reads ship instruments. The bridge adds your selected VerseGuide route, turn guidance, arrival estimate and overlay status. Wingman Navigation 0.1.15 pauses these readings and flight cues when Wingman offers telemetry but its reader is off. Only builds without a released reader can use the optional Wingman Flight feed. Tablet music and timers work independently. [Navigation and privacy](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#privacy-and-removal)
 
 ## VerseMFD says connected but Wingman can’t read navigation after a restart
 
@@ -120,7 +124,7 @@ On VerseMFD 1.0.12 and VerseMFD 1.0.13, spoken directions need an approved navig
 
 ## Revision history
 
-- 2026-12-21. Added GameGlass web setup and the separate VerseMFD pairing step.
+- 2026-12-21. Added GameGlass web setup, VerseMFD pairing and the Wingman telemetry setting.
 - 2026-12-21. Added the account check for missing navigation readings after restart.
 - 2026-12-21. Added HUD setup, warning meanings, exposure settings and navigation bridge checks.
 - 2026-12-21. Added the combined Windows launcher, Starmap calibration and flight director restart steps.
