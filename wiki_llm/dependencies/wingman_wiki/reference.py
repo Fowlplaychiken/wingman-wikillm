@@ -140,7 +140,8 @@ def _query_terms(query: object) -> tuple[str, ...]:
 
 
 def _decode(path: Path, limit: int) -> str:
-    raw = path.read_bytes()
+    with path.open("rb") as stream:
+        raw = stream.read(limit + 1)
     if not 0 < len(raw) <= limit:
         raise ValueError("wiki file size outside bound")
     return raw.decode("utf-8", errors="strict")
@@ -431,6 +432,65 @@ def _score(
     )
 
 
+_NOTE_SCAFFOLD = frozenset({
+    "did", "we", "our", "you", "me", "tell", "said", "say", "told", "remember",
+    "recall", "remind", "note", "notes", "noted", "please", "have", "had", "know",
+})
+
+
+def _note_terms(query: str) -> list[str]:
+    # Keep the qualifier in "Daymar fuel" and the number in "Pad 12".
+    query = re.sub(r"^where\s+(?:did (?:we|i|you)|have (?:we|i|you))\s+"
+                   r"(?:leave|left|put|store|stash|park)\b", "", query.strip(), flags=re.I)
+    terms = [w for w in _query_terms(query) if w not in _NOTE_SCAFFOLD]
+    terms += re.findall(r"(?<![\w.])\d+(?!\w|\.\d)", query)
+    return list(dict.fromkeys(terms))
+
+
+def _covers_note_terms(extra: set[str], evidence: str) -> bool:
+    if not extra:
+        return True
+    words = set(_QUERY_WORD.findall(evidence.lower())) | set(re.findall(r"\b\d+\b", evidence))
+    return extra.issubset(words)
+
+
+def _note_body(text: str) -> tuple[str, tuple[str, ...]]:
+    """Accept only a simple aliases list. Never interpret other vault metadata."""
+    text = text.removeprefix("\ufeff").replace("\r\n", "\n")
+    if not text.startswith("---\n"):
+        return text, ()
+    header, end, body = text[4:].partition("\n---\n")
+    if not end or len(header) > 2048 or not header.startswith("aliases:"):
+        return "", ()
+    field, _, block = header.partition("\n")
+    value = field[8:].strip()
+    if not value:
+        lines = [line.strip() for line in block.splitlines() if line.strip()]
+        if any(not line.startswith("- ") for line in lines):
+            return "", ()
+        values = [line[2:].strip() for line in lines]
+    elif not block.strip() and value.startswith("[") and value.endswith("]"):
+        values = [item.strip() for item in value[1:-1].split(",")] if value[1:-1].strip() else []
+    else:
+        return "", ()
+    if len(values) > 16:
+        return "", ()
+    names = []
+    for item in values:
+        if len(item) >= 2 and item[0] == item[-1] and item[0] in "\"'":
+            item = item[1:-1]
+        if not re.fullmatch(r"[^\W_][\w .’'-]{0,79}", item) or not _query_terms(item):
+            return "", ()
+        names.append(item)
+    return body.lstrip("\n"), tuple(names)
+
+
+def _spoken_name(value: str) -> str:
+    # Keep numbers and hyphens so similar call signs stay distinct.
+    words = re.findall(r"\w+(?:[-']\w+)*", value.casefold().replace("’", "'"))
+    return " " + " ".join(words) + " "
+
+
 def _excerpt(value: str) -> str:
     value = value.strip()
     if len(value) <= _MAX_EXCERPT_CHARS:
@@ -518,43 +578,72 @@ class WikiReference:
         notes_root: Path, query: object, *, game_build: object = None,
         limit: int = _MAX_RESULTS,
     ) -> list[dict[str, Any]]:
-        """Search only published, reviewed Markdown notes in the selected local folder."""
+        """Return reviewed Markdown references only when the name is unambiguous."""
+        return WikiReference.resolve_notes(notes_root, query, game_build=game_build, limit=limit)[0]
+
+    @staticmethod
+    def resolve_notes(
+        notes_root: Path, query: object, *, game_build: object = None,
+        limit: int = _MAX_RESULTS,
+    ) -> tuple[list[dict[str, Any]], list[str]]:
+        """Return matching passages or a choice of titles for a shared nickname."""
         terms = _query_terms(query)
         if not terms or type(limit) is not int or not 1 <= limit <= _MAX_RESULTS:
-            return []
+            return [], []
         requested_build = _build_key(game_build) if game_build is not None else None
         if game_build is not None and requested_build is None:
-            return []
+            return [], []
         root = Path(notes_root)
         try:
-            if not root.is_dir():
-                return []
+            if (not root.is_dir() or root.is_symlink()
+                    or root.resolve() != root.parent.resolve() / root.name):
+                return [], []
             candidates = []
+            spoken = _spoken_name(str(query))
+            requested = set(_note_terms(str(query)))
+            matches: dict[str, dict[str, str]] = {}
+            alias_keys: set[str] = set()
             for path in sorted(root.glob("*.md")):
                 if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}\.md", path.name) is None:
                     continue
-                if path.stem.casefold().startswith("draft-"):
+                if (path.stem.casefold().startswith("draft-") or path.is_symlink()
+                        or not path.is_file()):
                     continue
                 try:
-                    text = _decode(path, _MAX_PAGE_BYTES)
+                    text, aliases = _note_body(_decode(path, _MAX_PAGE_BYTES))
                 except (OSError, UnicodeError, ValueError):
                     continue
-                title_line = text.splitlines()[0] if text.splitlines() else ""
+                title_line = text.partition("\n")[0]
                 if not title_line.startswith("# "):
                     continue
                 title = title_line[2:].strip()
                 citation = "local-wiki:" + path.stem
-                for section in _parse_game_page(path.name, title, text, citation=citation):
+                sections = [s for s in _parse_game_page(path.name, title, text, citation=citation)
+                            if build_matches(s["game_build"], requested_build)]
+                if not sections:
+                    continue
+                named = False
+                for name in (title, *aliases):
+                    key = _spoken_name(name)
+                    if key.strip() and key in spoken:
+                        extra = requested - set(_note_terms(key))
+                        if extra and not _covers_note_terms(extra, title + " " + " ".join(
+                            s["heading"] + " " + s["text"] for s in sections
+                        )):
+                            continue
+                        matches.setdefault(key, {})[path.name] = title
+                        if name in aliases:
+                            alias_keys.add(key)
+                            named = True
+                for section in sections:
                     score, matched = _score(
                         terms, title=section["title"], heading=section["heading"],
                         text=section["text"],
                     )
-                    if not matched or matched < min(2, len(terms)):
+                    if not named and matched < min(2, len(terms)):
                         continue
                     scoped_build = section["game_build"]
-                    if not build_matches(scoped_build, requested_build):
-                        continue
-                    candidates.append((score, {
+                    candidates.append((path.name, score, matched, {
                         "title": section["title"], "section": section["heading"],
                         "reviewed": section["reviewed"], "game_build": scoped_build,
                         "game_build_state": "matched" if scoped_build else "unknown",
@@ -562,10 +651,25 @@ class WikiReference:
                         "source_links": list(section["links"]),
                         "source_kind": "deployment_curated_note", "live_state": False,
                     }))
-            candidates.sort(key=lambda item: (-item[0], item[1]["title"], item[1]["section"]))
-            return [item[1] for item in candidates[:limit]]
-        except OSError:
-            return []
+            selected: set[str] = set()
+            for key in sorted(alias_keys):
+                # A fully spoken title (e.g. North Depot) beats a shorter alias (Depot).
+                if any(key in other and other != key for other in matches):
+                    continue
+                owners = matches[key]
+                if len(owners) > 1:
+                    return [], sorted(owners.values(), key=str.casefold)[:6]
+                selected.update(owners)
+            if selected:
+                ranked = [(score, {**row, "matched_by": "alias"})
+                          for name, score, _, row in candidates if name in selected]
+            else:
+                ranked = [(score, row) for _, score, hits, row in candidates
+                          if hits >= min(2, len(terms))]
+            ranked.sort(key=lambda item: (-item[0], item[1]["title"], item[1]["section"]))
+            return [item[1] for item in ranked[:limit]], []
+        except (OSError, RuntimeError):
+            return [], []
 
     @staticmethod
     def search_community(query: object, db_path: Path | str | None = None,

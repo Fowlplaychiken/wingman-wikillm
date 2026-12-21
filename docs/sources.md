@@ -1,5 +1,34 @@
 # More source options
 
+## Field notes
+
+Ask Wingman to search **my field notes** to leave public articles out of an answer. Include the place and game build when they matter. A saved position describes the last observation. For your position now, use a live reading.
+
+- Give each topic a descriptive title. You can give a confirmed topic up to eight alternate names, such as *the quarry* and *stone yard*. These are search terms. The original finding and any source link stay intact.
+- Ask to link two confirmed topics for the same game build. A match can suggest up to three linked titles in either direction. Wingman can open one for a follow-up. It never follows the entire chain automatically.
+- Correcting a topic in the same build keeps its names and links unless you change them. Drafts leave the last confirmed answer in place. Withdrawing a note removes it from answers and linked suggestions. History remains available for review.
+
+### Handwritten notes
+
+You can also put individual UTF-8 Markdown files in the `notes` folder beside your library database. Use a short filename such as `outpost.md`. The first block is optional. The review date, heading and passage are required.
+
+```markdown
+---
+aliases: [Tin Roof, Old Depot]
+---
+# Research outpost
+
+Reviewed 2026-12-01.
+
+Game build: 5.0-LIVE
+
+## Supplies
+
+Spare filters were in bay five.
+```
+
+The reader accepts a simple list of [Obsidian aliases](https://help.obsidian.md/aliases) on one line or as bullets. It skips other front matter, subfolders, symbolic links and files named `draft-*`. Keep any unrelated vault notes elsewhere. A build label is optional. An unlabelled note cannot answer a build-specific question.
+
 ## Add a source in chat
 
 Say **“Add this to my library”** and paste one public HTTPS address. Use the wiki’s home address for the whole wiki or a directory ending in `/` for a section. For an API, use the URL that lists articles. WikiLLM also recognizes a public MediaWiki `api.php` address and follows it to the wiki it serves. Ask **“Check this address first”** to preview the source without turning on updates.

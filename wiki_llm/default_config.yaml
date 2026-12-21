@@ -1,7 +1,7 @@
 module: skills.wiki_llm.main
 name: WingmanWikiLLM
 api_version: 3
-version: 0.3.23
+version: 0.3.24
 display_name: WikiLLM
 author: Wingman WikiLLM contributors
 description:
@@ -36,6 +36,10 @@ discovery_keywords:
 - Galactapedia
 - look up a game mechanic
 - save a field note
+- what did we write down
+- search my field notes
+- correct a game note
+- remember my last observation
 - local wiki
 - add a wiki
 - add a game API

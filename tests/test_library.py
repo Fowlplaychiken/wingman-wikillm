@@ -425,6 +425,75 @@ class OfflineLibraryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "revision 3"):
             save(0, "reviewed")
 
+    def test_spoken_aliases_on_reviewed_markdown_keep_names_sources_and_patches(self):
+        notes = self.db.parent / "notes"
+        notes.mkdir()
+        body = ("# Outpost Eight\n\nReviewed 2026-11-20.\n\nGame build: 5.0-LIVE\n\n"
+                "## Approach\n\nArrive before dusk.\n\n## Supplies\n\nFilters in bay five."
+                "\n\n[Source](https://example.org/outpost)\n\n## Revision history\n\nObsolete dock.")
+        page = notes / "outpost.md"
+        def search(query, build="5.0-LIVE"):
+            with patch.object(socket, "socket", side_effect=AssertionError("No network")):
+                return lookup(GUIDES, query, build, self.db, include_star_citizen=False)["references"]
+        for field in ("aliases:\n  - Tin Roof\n  - 'Old Depot'", 'aliases: ["Tin Roof", Old Depot]'):
+            page.write_bytes(("\ufeff---\n" + field + "\n---\n\n" + body).replace("\n", "\r\n").encode())
+            for query in ("Outpost Eight filters", "Where are my filters at TIN ROOF?", "Old Depot filters"):
+                results = search(query)
+                self.assertEqual(results[0]["title"], "Outpost Eight")
+                self.assertEqual(results[0]["citation"], "https://example.org/outpost")
+                self.assertEqual(results[0]["game_build"], "5.0-LIVE")
+                self.assertFalse(results[0]["live_state"])
+                self.assertNotIn("Obsolete", str(results))
+                self.assertNotIn("aliases", str(results))
+            for q in ("Tin Roofer", "Roof Tin", "Tin", "Old"):
+                self.assertEqual(search(q), [])
+            self.assertEqual(search("Tin Roof", "5.0-PTU"), [])
+        page.write_text(body, encoding="utf-8")
+        self.assertFalse(search("Tin Roof"))
+        self.assertTrue(search("Outpost Eight"))
+
+    def test_nickname_conflict_requires_a_title_before_returning_any_text(self):
+        notes = self.db.parent / "notes"
+        notes.mkdir()
+        def save(file, title, build):
+            (notes / file).write_text(
+                f"---\naliases: [Camp 12]\n---\n# {title}\n\nReviewed 2026-11-13.\n\n"
+                f"Game build: {build}\n\n## Storage\n\nPrivate marker for {title}.\n", encoding="utf-8")
+        def ask(query, build=None):
+            return lookup(GUIDES, query, build, self.db, include_star_citizen=False)
+        save("east.md", "Eastern Keep", "5.0-LIVE")
+        save("west.md", "Western Keep", "5.0-PTU")
+        self.assertEqual(ask("Camp 12", "5.0-LIVE")["references"][0]["title"], "Eastern Keep")
+        self.assertFalse(ask("Camp 120")["references"])
+        response = ask("What's at Camp 12?")
+        self.assertEqual(response["status"], "ambiguous_note_alias")
+        self.assertEqual(response["note_titles"], ["Eastern Keep", "Western Keep"])
+        self.assertEqual(response["references"], [])
+        self.assertNotIn("Private marker", str(response))
+        self.assertEqual([x["title"] for x in ask("Western Keep")["references"]], ["Western Keep"])
+        save("west.md", "Western Keep", "5.0-LIVE")
+        self.assertEqual(ask("Camp 12", "5.0-LIVE")["status"], "ambiguous_note_alias")
+
+    def test_nicknames_never_publish_a_draft_or_read_other_vault_properties(self):
+        notes = self.db.parent / "notes"
+        notes.mkdir()
+        body = "# Frost Lake\n\nReviewed 2026-11-20.\n\n## Shelter\n\nPrivate comment."
+        field = "---\naliases:\n  - Snow Hut\n---\n"
+        for i, prefix in enumerate((
+            "---\naliases: [Snow Hut]\ndraft: true\n---\n",
+            "---\naliases: [!other Snow Hut]\n---\n",
+            "---\naliases:\n  - Snow Hut\n  - [[Other]]\n---\n",
+            "---\naliases: [Snow Hut]\n",
+            "---\naliases: [" + ", ".join(["Snow Hut"] * 17) + "]\n---\n",
+        )):
+            (notes / f"bad{i}.md").write_text(prefix + body, encoding="utf-8")
+        (notes / "draft-shelter.md").write_text(field + body, encoding="utf-8")
+        (notes / "unreviewed.md").write_text(field + body.replace("Reviewed", "Draft"), encoding="utf-8")
+        (notes / "sub").mkdir()
+        (notes / "sub" / "shelter.md").write_text(field + body, encoding="utf-8")
+        for q in ("Snow Hut", "Frost Lake"):
+            self.assertEqual(WikiReference.resolve_notes(notes, q), ([], []))
+
     def test_existing_markdown_note_uses_its_public_source(self):
         notes = self.db.parent / "notes"
         notes.mkdir()
