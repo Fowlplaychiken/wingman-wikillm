@@ -64,7 +64,7 @@ _VERSION = (
 # Citizen patch. Retain the exact product and version when matching a guide.
 _COMPANION_RELEASE = re.compile(
     r"\b(?P<product>versemfd|verseguide desktop|wingman(?: ai| navigation| controls| flight)?"
-    r"|wailing wilma|sc radio|enhanced timers|wikillm|gameglass|voice comms|setrouteai)"
+    r"|(?:wailing )?wilma|sc radio|enhanced timers|wikillm|gameglass|voice comms|setrouteai)"
     r"\s+(?:version\s+)?v?(?P<number>[0-9]+(?:\.[0-9]+){1,3}[a-z]?)"
     r"(?![\w-]|\.\w|\s+(?:e?ptu|live)\b)",
     re.I,
@@ -104,7 +104,7 @@ def _eligible_public_citation(url: str) -> bool:
 
 
 def _companion_releases(text: str) -> set[tuple[str, str]]:
-    return {(m["product"].lower().removesuffix(" ai"), m["number"].lower())
+    return {(m["product"].lower().removesuffix(" ai").removeprefix("wailing "), m["number"].lower())
             for m in _COMPANION_RELEASE.finditer(text)}
 
 
