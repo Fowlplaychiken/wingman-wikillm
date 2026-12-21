@@ -24,7 +24,7 @@ Ask **“Will my PTU credits transfer to LIVE?”** or **“How do I enable Game
 
 ## Cockpit help
 
-Ask **“How do I tune the radio on my tablet?”**, **“Why can’t I hear directions in VerseMFD 1.0.12?”** or **“Can I use GameGlass and VerseMFD on the same phone?”** The [cockpit guide](wiki_llm/guides/cockpit-companions.md) covers setup and voice commands. You can use WikiLLM without any of those add-ons.
+Ask **“How do I tune the radio on my tablet?”**, **“Why can’t I hear directions in VerseMFD 1.0.12?”** or **“How do I lower my radio during Discord calls?”** The [cockpit guide](wiki_llm/guides/cockpit-companions.md) covers setup and voice commands. You can use WikiLLM without any of those add-ons.
 
 **“When were the field guides reviewed?”** checks the copy you installed. Guides update with skill releases. Enabled publishers refresh separately while Wingman runs. A recent catalog check can still leave individual articles missing.
 

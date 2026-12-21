@@ -64,7 +64,7 @@ _VERSION = (
 # Citizen patch. Retain the exact product and version when matching a guide.
 _COMPANION_RELEASE = re.compile(
     r"\b(?P<product>versemfd|verseguide desktop|wingman(?: ai| navigation| controls| flight)?"
-    r"|wailing wilma|sc radio|enhanced timers|wikillm|gameglass)"
+    r"|wailing wilma|sc radio|enhanced timers|wikillm|gameglass|voice comms)"
     r"\s+(?:version\s+)?v?(?P<number>[0-9]+(?:\.[0-9]+){1,3}[a-z]?)"
     r"(?![\w-]|\.\w|\s+(?:e?ptu|live)\b)",
     re.I,
