@@ -28,15 +28,27 @@ On the Radio console in Wingman Controls 0.1.4 or the separate Stations panel, u
 
 ## Why is the song title missing from my radio display?
 
-SC Radio 0.2.9 and Wingman Controls 0.1.4 show song titles when the source supplies readable tags. Long titles scroll during playback. For selected music, turn on Show personal song titles on paired displays in SC Radio. Files without tags stay unnamed. [Radio display settings](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/usage.md#use-a-tablet)
+SC Radio 0.2.9 and SC Radio 0.2.10 with Wingman Controls 0.1.4 show song titles when the source supplies readable tags. Long titles scroll during playback. For selected music, turn on Show personal song titles on paired displays in SC Radio. Files without tags stay unnamed. [Radio display settings](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/usage.md#use-a-tablet)
 
 ## Change radio volume on VerseMFD
 
 Wingman Controls 0.1.3 and Wingman Controls 0.1.4 offer 20%, 40%, 60% and 80% volume presets. Use Lower or Raise for ten-point steps. Say “Set music volume to 35%” for an exact level. Muting keeps the chosen volume. SC Radio volume is separate from the assistant’s voice. [SC Radio](https://github.com/Fowlplaychiken/SC-Radio-Wingman)
 
+## Lower or silence my radio during Discord calls
+
+In SC Radio 0.2.10 enable **Let the Discord voice panel lower music**. Start the [Voice Comms](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice#readme) companion on the PC running VerseMFD. In Voice Comms 0.1.0 choose Lower for one quarter of the current music level, Silence for zero, or Off. SC Radio fades back to your latest volume. Desktop audio mode includes Discord notifications. Your game volume stays the same. [Radio preferences](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/usage.md#use-a-tablet)
+
+## Why does Voice Comms show audio instead of who is speaking on Discord?
+
+Voice Comms 0.1.0 reads app sound levels by default. It cannot identify a speaker or detect your microphone from them. Names need an [approved Discord application](https://docs.discord.com/developers/topics/oauth2#oauth2-scopes) and your consent. Mic and deafen controls need separate write access. Only allow controls on trusted displays because someone with panel access could unmute you. [Call view](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice/blob/NewRepo/docs/discord-access.md)
+
+## Reconnect the Voice Comms panel when the companion is disconnected
+
+Open VerseMFD, allow a single copy of Voice Comms 0.1.0 in Add-ons, and open Start Voice Comms.cmd from the extracted Windows folder. Restart the companion after quitting VerseMFD. Waiting for Discord audio means the meter has no matching playback session yet. Use the desktop Discord app on the same PC. [Windows setup](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice/blob/NewRepo/docs/packaging.md)
+
 ## Set a flight timer, countdown or reminder
 
-Tap 5 min or 15 min on Timers, or say “In ten minutes, remind me to check the refinery.” The timer panel shows the next countdown and a bar during its last minute with Wingman Controls 0.1.3. A scheduled Wilma report checks the readings available when it runs. Use Enhanced Timers in place of Wingman’s stock Timer to avoid duplicate commands. [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) · [Display controls](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.10)
+Tap 5 min or 15 min on Timers, or say “In ten minutes, remind me to check the refinery.” The timer panel shows the next countdown and a bar during its last minute with Wingman Controls 0.1.3 and Wingman Controls 0.1.4. A scheduled Wilma report checks the readings available when it runs. Use Enhanced Timers in place of Wingman’s stock Timer to avoid duplicate commands. [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) · [Display controls](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.11)
 
 ## See current ship warnings or check the last alert
 
@@ -65,4 +77,4 @@ On VerseMFD 1.0.12 and later, spoken directions need an approved navigation brid
 
 ## Revision history
 
-- 2026-12-21. Added radio, warning, timing, navigation and independent display instructions.
+- 2026-12-21. Added radio controls, Discord sound and voice permissions, warning displays, timers, navigation and independent screens.

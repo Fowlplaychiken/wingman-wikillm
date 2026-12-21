@@ -253,6 +253,10 @@ class OfflineLibraryTests(unittest.TestCase):
             ("How do I tune my radio on the tablet?", None, "preview a station"),
             ("Which buttons let me select custom stations in Wingman Controls 0.1.4?", None, "custom stations"),
             ("Why is the song title missing on SC Radio 0.2.9?", None, "song titles"),
+            ("Why is the song title missing on SC Radio 0.2.10?", None, "song titles"),
+            ("How do I lower SC Radio 0.2.10 during Discord calls?", None, "one quarter"),
+            ("Why can't Voice Comms 0.1.0 tell me who is speaking on Discord?", None, "approved Discord"),
+            ("How do I reconnect the Voice Comms panel?", None, "Restart the companion"),
             ("Can I use GameGlass and VerseMFD on my iPhone?", None, "GameGlass app for iPhone"),
             ("What does the thruster warning light mean?", None, "does not establish the exact cause"),
             ("Wingman AI 3.2.16 telemetry on Star Citizen 5.0 LIVE", "5.0-live",
@@ -270,7 +274,7 @@ class OfflineLibraryTests(unittest.TestCase):
             wrong = {"title": "Wingman's Hangar", "excerpt": "Volume 1.0.12"}
             with patch.object(WikiReference, "search_community", return_value=[wrong]), \
                  patch.object(WikiReference, "search_catalog", return_value=[wrong]):
-                for question in ("Wingman Controls 0.1.2 volume", "VerseMFD 1.0.120 spoken directions",
+                for question in ("Voice Comms 0.1.1 speaking", "Wingman Controls 0.1.2 volume", "VerseMFD 1.0.120 spoken directions",
                                  "VerseMFD 1.0.12 and Wingman Controls 0.1.9",
                                  "Wingman AI 3.2.16 telemetry on Star Citizen 5.0 PTU"):
                     rejected = lookup(GUIDES, question, db_path=self.db)
