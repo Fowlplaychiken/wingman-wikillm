@@ -88,7 +88,7 @@ No. Wailing Wilma reports warnings. It cannot fly, fire weapons or deploy counte
 
 ## Why did the flight director stop?
 
-Wingman Navigation 0.1.12 and Wingman Navigation 0.1.13 stop giving cues after a detected landing, seat change, jump or loss of flight data, even with GPS reminders off. Once you’re back in the pilot seat with fresh data and a current route, say “Start flight director.” You steer the ship. Height above the destination gives no guarantee of clearance along the route. [Flight director settings](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#optional-flight-director)
+Wingman Navigation 0.1.12, Wingman Navigation 0.1.13 and Wingman Navigation 0.1.14 stop giving cues after a detected landing, seat change, jump or loss of flight data, even with GPS reminders off. Once you’re back in the pilot seat with fresh data and a current route, say “Start flight director.” You steer the ship. Height above the destination gives no guarantee of clearance along the route. [Flight director settings](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#optional-flight-director)
 
 ## Set GPS for a surface waypoint or a Starmap route
 
@@ -104,14 +104,19 @@ Type /showlocation in Star Citizen chat to supply a new position. “Refresh my 
 
 ## Connect Wingman Navigation to VerseGuide
 
-With Wingman Navigation 0.1.13, install only one navigation bridge in VerseMFD. For VerseMFD 1.0.13, look for an approved **Wingman Navigation** listing in Marketplace. In Add-ons, open Modules, review the bridge and choose **Allow and start**. Ask “Check navigation setup.” If the listing is unavailable, Desktop overlays and tablet controls still work independently. [How to connect](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
+With Wingman Navigation 0.1.13 or Wingman Navigation 0.1.14, install only one navigation bridge in VerseMFD. For VerseMFD 1.0.13, look for an approved **Wingman Navigation** listing in Marketplace. In Add-ons, open Modules, review the bridge and choose **Allow and start**. Ask “Check navigation setup.” If the listing is unavailable, Desktop overlays and tablet controls still work independently. [How to connect](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
+
+## VerseMFD says connected but Wingman can’t read navigation after a restart
+
+“Connected” in VerseMFD confirms the local link to Desktop. Open **Connect** in VerseGuide Desktop and check your account. If it shows a pairing prompt, reconnect through the official site. Ask “Check navigation setup.” If Wingman still says it can’t read navigation, check the bridge’s Marketplace access. “Waiting for Star Citizen telemetry” means the link works and the game hasn’t supplied live data. Keep **Allow other PCs** off. [Connection checks](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
 
 ## Why can’t I hear spoken VerseGuide directions?
 
-On VerseMFD 1.0.12 and VerseMFD 1.0.13, spoken directions need an approved navigation bridge. Ask “Check navigation setup.” Check the current Marketplace listing and the bridge permission in Add-ons. Desktop visuals and music controls work independently. On VerseMFD 1.0.11, use the compatible local bridge instructions. [Bridge setup](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
+On VerseMFD 1.0.12 and VerseMFD 1.0.13, spoken directions need an approved navigation bridge. Ask “Check navigation setup.” Confirm the account under **Connect** in VerseGuide Desktop, then check the Marketplace listing and the bridge permission in Add-ons. Desktop visuals and music controls work independently. On VerseMFD 1.0.11, use the compatible local bridge instructions. [Bridge setup](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
 
 ## Revision history
 
+- 2026-12-21. Added the account check for missing navigation readings after restart.
 - 2026-12-21. Added HUD setup, warning meanings, exposure settings and navigation bridge checks.
 - 2026-12-21. Added the combined Windows launcher, Starmap calibration and flight director restart steps.
 - 2026-12-21. Added radio controls, Discord sound and voice permissions, warning displays, timers, navigation and independent screens.
