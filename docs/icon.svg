@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="WikiLLM field guide">
+  <defs>
+    <linearGradient id="face" x2="0" y2="1">
+      <stop stop-color="#193149"/><stop offset="1" stop-color="#091521"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#face)" stroke="#365064" stroke-width="2"/>
+  <circle cx="64" cy="64" r="47" fill="none" stroke="#344d61" stroke-width="3"/>
+  <g stroke="#7dd4fa" stroke-linecap="round" fill="none">
+    <path d="M19 51A47 47 0 0 1 52 19m24 90a47 47 0 0 0 33-32" stroke-width="4"/>
+    <path d="M64 15v6m0 86v6M15 64h6m86 0h6" stroke-width="3"/>
+  </g>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M31 45 Q49 42 64 53 Q79 42 97 45 V85 Q79 82 64 93 Q49 82 31 85Z" fill="#19354d" stroke="#e3f4ff" stroke-width="5"/>
+    <path d="M64 53V92M42 58Q49 58 54 62M42 69Q49 69 54 73" stroke="#a6ddf9" stroke-width="4"/>
+    <path d="M82 53L84 61 92 64 84 67 82 75 79 67 72 64 79 61Z" stroke="#72d3fc" fill="#72d3fc" stroke-width="2"/>
+  </g>
+</svg>

@@ -10,6 +10,9 @@ from unittest.mock import patch
 
 from wiki_llm.dependencies.wingman_wiki.library import check_inventory, library_status, lookup, note_history, note_topics, read_page, record_note
 
+from wiki_llm.dependencies.wingman_wiki.reference import WikiReference
+
+
 GUIDES = Path(__file__).resolve().parents[1] / "wiki_llm" / "guides"
 
 
@@ -242,6 +245,37 @@ class OfflineLibraryTests(unittest.TestCase):
             self.assertEqual(exact["references"], [])
             verb = lookup(GUIDES, "Can I transfer my residence to live in Nyx?", db_path=self.db)
             self.assertIsNone(verb["requested_game_build"])
+
+    def test_companion_questions_do_not_change_patch_or_invent_release_support(self):
+        cases = (
+            ("Why can't I hear directions on VerseMFD 1.0.12?", None, "approved navigation bridge"),
+            ("Wingman Controls v0.1.3 volume", None, "Lower or Raise"),
+            ("How do I tune my radio on the tablet?", None, "preview a station"),
+            ("Which buttons let me select custom stations in Wingman Controls 0.1.4?", None, "custom stations"),
+            ("Why is the song title missing on SC Radio 0.2.9?", None, "song titles"),
+            ("Can I use GameGlass and VerseMFD on my iPhone?", None, "GameGlass app for iPhone"),
+            ("What does the thruster warning light mean?", None, "does not establish the exact cause"),
+            ("Wingman AI 3.2.16 telemetry on Star Citizen 5.0 LIVE", "5.0-live",
+             "different telemetry connections"),
+        )
+        with patch.object(socket, "socket", side_effect=AssertionError("network access")):
+            for question, build, excerpt in cases:
+                with self.subTest(question=question):
+                    answer = lookup(GUIDES, question, db_path=self.db)
+                    self.assertEqual(answer["requested_game_build"], build)
+                    row = answer["references"][0]
+                    self.assertIn(excerpt, row["excerpt"])
+                    self.assertTrue(row["citation"].startswith("https://"))
+                    self.assertFalse(row["live_state"])
+            wrong = {"title": "Wingman's Hangar", "excerpt": "Volume 1.0.12"}
+            with patch.object(WikiReference, "search_community", return_value=[wrong]), \
+                 patch.object(WikiReference, "search_catalog", return_value=[wrong]):
+                for question in ("Wingman Controls 0.1.2 volume", "VerseMFD 1.0.120 spoken directions",
+                                 "VerseMFD 1.0.12 and Wingman Controls 0.1.9",
+                                 "Wingman AI 3.2.16 telemetry on Star Citizen 5.0 PTU"):
+                    rejected = lookup(GUIDES, question, db_path=self.db)
+                    self.assertEqual(rejected["status"], "no_matching_evidence", question)
+                    self.assertEqual(rejected["discovery_links"], [])
 
     def test_live_launch_questions_retrieve_reviewed_evidence_offline(self):
         cases = (

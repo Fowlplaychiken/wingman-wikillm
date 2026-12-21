@@ -27,6 +27,8 @@ python -m wiki_llm sources add https://wiki.openttd.org/en/Manual/Tutorial/
 
 ## Updates and offline coverage
 
+Ask when the field guides were reviewed to get the date for each installed topic. These guides ship with the skill. The online refresh checks enabled publisher sources independently and leaves your field notes in place. When asking about a specific app, name the app before its version. For example, “Can Wingman 3.2.16 read telemetry on Star Citizen 5.0 LIVE?” keeps the two version numbers separate.
+
 For a wiki that declares the GNU Free Documentation License in its copyright footer or document license link, WikiLLM checks the complete license at the publisher's own address. When storage is permitted, your local library keeps the original article HTML, including its notices and source links, and one copy of the publisher's license. The reader cites the article and links to the license. WikiLLM rechecks the terms and withdraws affected copies when the publisher restricts storage. On OpenTTD, all nine English Tutorial articles were readable with DNS disabled, including the closing guidance on the Buses page. [OpenTTD tutorial](https://wiki.openttd.org/en/Manual/Tutorial/) · [Publisher license](https://wiki.openttd.org/License)
 
 A separate import used the publisher's full English OpenTTD article tree. All 1,531 nonempty article files matched their saved text byte for byte with networking disabled, including nested manuals and archives. The only remaining file in the 1,532-page inventory was empty at the source. The count covers the English article tree. [Publisher revision](https://github.com/OpenTTD/wiki-data/tree/48523bd6d32b66f21d5b5602da34e3f6164609ce/Page/en)

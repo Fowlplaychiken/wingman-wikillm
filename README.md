@@ -22,6 +22,12 @@ Ask **“How much of the Galactapedia do we have on board?”** for actual cover
 
 Ask **“Will my PTU credits transfer to LIVE?”** or **“How do I enable Game Telemetry on 5.0 LIVE?”** WikiLLM keeps test and live builds separate. For patch-specific answers, name one build at a time.
 
+## Cockpit help
+
+Ask **“How do I tune the radio on my tablet?”**, **“Why can’t I hear directions in VerseMFD 1.0.12?”** or **“Can I use GameGlass and VerseMFD on the same phone?”** The [cockpit guide](wiki_llm/guides/cockpit-companions.md) covers setup and voice commands. You can use WikiLLM without any of those add-ons.
+
+**“When were the field guides reviewed?”** checks the copy you installed. Guides update with skill releases. Enabled publishers refresh separately while Wingman runs. A recent catalog check can still leave individual articles missing.
+
 ## Add a wiki or game API
 
 Paste the wiki’s home address or the API’s public collection address in Wingman chat and say **“Add this to my library.”** WikiLLM checks the address and starts saving pages in the background. Say **“Check this address first”** to see what it found before adding it. If WikiLLM needs more information, it asks for the missing address or API fields.

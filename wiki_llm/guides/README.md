@@ -9,3 +9,4 @@
 | [Industrial careers](industrial-careers.md) | Mining, salvage, refining, hauling and cargo |
 | [Missions, survival and exploration](missions-survival-exploration.md) | Contracts, medical rescue, navigation, lore and game builds |
 | [Wingman modules](wingman-modules.md) | Background and conversation models, game warnings and timers |
+| [Cockpit displays and voice controls](cockpit-companions.md) | Tablet setup, VerseMFD, radio, reminders, GPS, warnings and the flight director |

@@ -56,6 +56,21 @@ def _load_main_module():
 
 
 class CurationTests:
+    def test_field_guide_dates_are_offline_and_respect_disabled_guides(self):
+        module = _load_main_module()
+        skill = module.WingmanWikiLLM()
+        skill._sc = True
+        with patch.object(module, "library_status", side_effect=AssertionError("unexpected sync")):
+            result = json.loads(asyncio.run(skill.wiki_library_status("guides")))
+            self.assertEqual(result["status"], "ready")
+            self.assertFalse(result["live_state"])
+            self.assertIn("Alpha 5.0", result["reviewed"])
+            self.assertIn("Cockpit displays and voice controls", result["reviewed"])
+            self.assertIn("skill releases", result["updates"])
+            skill._sc = False
+            self.assertEqual(json.loads(asyncio.run(skill.wiki_library_status("guides"))),
+                             {"source": "guides", "enabled": False})
+
     def test_native_tool_choices_and_one_publisher_status_after_reopen(self):
         module = _load_main_module()
         web = module.setup_source.__globals__["web_sources"]
