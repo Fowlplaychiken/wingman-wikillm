@@ -2,6 +2,14 @@
 
 Reviewed 2026-12-21.
 
+## Why did Wilma and Navigation pause during the Wingman cockpit simulator?
+
+The simulator can show a practice ship even with Game Telemetry off. Wailing Wilma 0.1.178 pauses instrument reports and Wingman Navigation 0.1.16 pauses route guidance when they detect it. Stop the simulator, allow eight seconds after the next check, then ask “Wilma, data check.” If you still have no readings, check Game Telemetry in Wingman and enter the game. [Wingman simulator preview](https://github.com/ShipBit/wingman-ai/pull/558)
+
+## Do I need VerseMFD to use a Wingman cockpit?
+
+Wingman’s cockpit preview groups panels by what you’re doing, such as flying or walking. You can keep a fixed layout. VerseMFD is a separate display with optional tablet controls and VerseGuide directions. A ship panel alone cannot tell which camera you’re using. [Wingman cockpit preview](https://github.com/ShipBit/wingman-ai/pull/558) · [VerseMFD setup](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md)
+
 ## Which Wingman skill or VerseMFD module do I need?
 
 Install Wingman Navigation in [Wingman AI](https://www.wingman-ai.com/). The VerseMFD add-on called Wingman Controls connects your tablet to that skill on the same PC. Wingman Flight can supply seat and travel information when a build has no native reader. The separate Wingman Navigation bridge handles spoken VerseGuide directions. Enable only what you use. [Guide to the three add-ons](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#which-add-on-do-i-need)
@@ -60,7 +68,7 @@ Tap 5 min or 15 min on Timers, or say “In ten minutes, remind me to check the 
 
 ## Show Wilma warnings on the HUD or tablet
 
-Enable the HUD and its information panel in Wingman. Turn on **Show warnings on Wingman HUD** in Wailing Wilma 0.1.177. For a tablet, enable Wingman Controls in VerseMFD, ask “Check tablet controls” and open the Wilma panel. You can mute Wilma’s spoken warnings and keep the indicator visible. [Display setup](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/usage.md)
+Enable the HUD and its information panel in Wingman. Turn on **Show warnings on Wingman HUD** in Wailing Wilma 0.1.177 or Wailing Wilma 0.1.178. For a tablet, enable Wingman Controls in VerseMFD, ask “Check tablet controls” and open the Wilma panel. You can mute Wilma’s spoken warnings and keep the indicator visible. [Display setup](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/usage.md)
 
 ## Why did I hear a warning but see no warning on my tablet?
 
@@ -72,11 +80,11 @@ The **Warning Lights** panel shows Wilma’s most urgent confirmed warning. The 
 
 ## What do Component fault and Atmospheric pressure mean?
 
-In Wailing Wilma 0.1.177, **Component fault** is a ship warning for low component health or a failure. Check the engineering display to identify the part. **Atmospheric pressure** is a flight warning. It gives no reading of your suit oxygen. [Warning indicators](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/tag/v0.1.177)
+In Wailing Wilma 0.1.177 and Wailing Wilma 0.1.178, **Component fault** is a ship warning for low component health or a failure. Check the engineering display to identify the part. **Atmospheric pressure** is a flight warning. It gives no reading of your suit oxygen. [Warning indicators](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/tag/v0.1.177)
 
 ## Enable heat and cold exposure warnings on foot
 
-In Wailing Wilma 0.1.177, turn on **Heat and cold exposure warnings on foot**. The setting starts off. You need a screen reader that can read the warning on your own HUD. Exposure and damage are different stages. Outside temperature alone does not confirm either. [Screen reading and privacy](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/usage.md)
+In Wailing Wilma 0.1.177 and Wailing Wilma 0.1.178, turn on **Heat and cold exposure warnings on foot**. The setting starts off. You need a screen reader that can read the warning on your own HUD. Exposure and damage are different stages. Outside temperature alone does not confirm either. [Screen reading and privacy](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/usage.md)
 
 ## See current ship warnings or check the last alert
 
@@ -92,7 +100,7 @@ No. Wailing Wilma reports warnings. It cannot fly, fire weapons or deploy counte
 
 ## Why did the flight director stop?
 
-Wingman Navigation 0.1.15 stops giving cues after a detected landing, seat change, jump or loss of flight data, even with GPS reminders off. Once you’re back in the pilot seat with fresh data and a current route, say “Start flight director.” You steer the ship. Check terrain clearance along the route. This also applies to Wingman Navigation 0.1.12, Wingman Navigation 0.1.13 and Wingman Navigation 0.1.14. [Flight director settings](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#optional-flight-director)
+Wingman Navigation 0.1.16 stops giving cues after a detected landing, seat change, jump or loss of flight data, even with GPS reminders off. Once you’re back in the pilot seat with fresh data and a current route, say “Start flight director.” You steer the ship. Check terrain clearance along the route. This also applies to Wingman Navigation 0.1.12, Wingman Navigation 0.1.13, Wingman Navigation 0.1.14 and Wingman Navigation 0.1.15. [Flight director settings](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#optional-flight-director)
 
 ## Set GPS for a surface waypoint or a Starmap route
 
@@ -108,11 +116,11 @@ Type /showlocation in Star Citizen chat to supply a new position. “Refresh my 
 
 ## Connect Wingman Navigation to VerseGuide
 
-Install only one navigation bridge in VerseMFD for Wingman Navigation 0.1.15, Wingman Navigation 0.1.14 or Wingman Navigation 0.1.13. For VerseMFD 1.0.13, look for an approved **Wingman Navigation** listing in Marketplace. In Add-ons, open Modules, review the bridge and choose **Allow and start**. Ask “Check navigation setup.” If the listing is unavailable, Desktop overlays and tablet controls still work independently. [How to connect](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
+Install only one navigation bridge in VerseMFD for Wingman Navigation 0.1.16, Wingman Navigation 0.1.15, Wingman Navigation 0.1.14 or Wingman Navigation 0.1.13. For VerseMFD 1.0.13, look for an approved **Wingman Navigation** listing in Marketplace. In Add-ons, open Modules, review the bridge and choose **Allow and start**. Ask “Check navigation setup.” If the listing is unavailable, Desktop overlays and tablet controls still work independently. [How to connect](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
 
 ## Why does Wingman need the VerseGuide bridge if it already reads telemetry?
 
-Wingman reads ship instruments. The bridge adds your selected VerseGuide route, turn guidance, arrival estimate and overlay status. Wingman Navigation 0.1.15 pauses these readings and flight cues when Wingman offers telemetry but its reader is off. Only builds without a released reader can use the optional Wingman Flight feed. Tablet music and timers work independently. [Navigation and privacy](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#privacy-and-removal)
+Wingman reads ship instruments. The bridge adds your selected VerseGuide route, turn guidance, arrival estimate and overlay status. Wingman Navigation 0.1.15 pauses these readings and flight cues when Wingman offers telemetry but its reader is off. The same setting applies to Wingman Navigation 0.1.16. Only builds without a released reader can use the optional Wingman Flight feed. Tablet music and timers work independently. [Navigation and privacy](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#privacy-and-removal)
 
 ## VerseMFD says connected but Wingman can’t read navigation after a restart
 
@@ -124,6 +132,7 @@ On VerseMFD 1.0.12 and VerseMFD 1.0.13, spoken directions need an approved navig
 
 ## Revision history
 
+- 2026-12-21. Added Wingman cockpit and simulator troubleshooting.
 - 2026-12-21. Added GameGlass web setup, VerseMFD pairing and the Wingman telemetry setting.
 - 2026-12-21. Added the account check for missing navigation readings after restart.
 - 2026-12-21. Added HUD setup, warning meanings, exposure settings and navigation bridge checks.
