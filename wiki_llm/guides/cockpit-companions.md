@@ -40,7 +40,7 @@ In SC Radio 0.2.10 enable **Let the Discord voice panel lower music**. Start the
 
 ## Why does Voice Comms show audio instead of who is speaking on Discord?
 
-Voice Comms 0.1.0 and Voice Comms 0.1.1 measure Discord’s playback volume by default. It cannot identify a speaker or detect your microphone from them. Names need an [approved Discord application](https://docs.discord.com/developers/topics/oauth2#oauth2-scopes) and your consent. Mic and deafen controls need separate write access. Only allow controls on trusted displays because someone with panel access could unmute you. [Call view](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice/blob/NewRepo/docs/discord-access.md)
+Voice Comms 0.1.0 and Voice Comms 0.1.1 measure Discord’s playback volume by default. The meter cannot identify a speaker or detect your microphone. Names need an [approved Discord application](https://docs.discord.com/developers/topics/oauth2#oauth2-scopes) and your consent. Mic and deafen controls need separate write access. Only allow controls on trusted displays because someone with panel access could unmute you. [Call view](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice/blob/NewRepo/docs/discord-access.md)
 
 ## How do I start VerseMFD and Voice Comms together?
 
@@ -54,9 +54,29 @@ Open VerseMFD and allow one Voice Comms 0.1.0 panel in Add-ons. Restart the comp
 
 Tap 5 min or 15 min on Timers, or say “In ten minutes, remind me to check the refinery.” The timer panel shows the next countdown and a bar during its last minute with Wingman Controls 0.1.3 and Wingman Controls 0.1.4. A scheduled Wilma report checks the readings available when it runs. Use Enhanced Timers in place of Wingman’s stock Timer to avoid duplicate commands. [Enhanced Timers](https://github.com/Fowlplaychiken/wingman-enhanced-timers) · [Display controls](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/tag/v0.1.12)
 
+## Show Wilma warnings on the HUD or tablet
+
+Enable the HUD and its information panel in Wingman. Turn on **Show warnings on Wingman HUD** in Wailing Wilma 0.1.177. For a tablet, enable Wingman Controls in VerseMFD, ask “Check tablet controls” and open the Wilma panel. You can mute Wilma’s spoken warnings and keep the indicator visible. [Display setup](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/usage.md)
+
+## Why did I hear a warning but see no warning on my tablet?
+
+The display shows one current alert at a time. When the reading expires, the indicator clears. Tap **Last Alert** to recall the previous callout. Say “Wilma, data check” to check your inputs. A blank panel does not mean the ship is safe. [Alert history](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/usage.md)
+
+## What do the Ship, Flight and Pilot warning lights mean?
+
+The **Warning Lights** panel shows Wilma’s most urgent confirmed warning. The lamp tells you which group to check. Ship covers component faults, Flight includes atmospheric pressure and Pilot includes heat or cold exposure. Shield, Fuel and Threat have their own lamps. Read the message above the lights for the specific warning. [Display guide](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/layout/README.md)
+
+## What do Component fault and Atmospheric pressure mean?
+
+In Wailing Wilma 0.1.177, **Component fault** is a ship warning for low component health or a failure. Check the engineering display to identify the part. **Atmospheric pressure** is a flight warning. It gives no reading of your suit oxygen. [Warning indicators](https://github.com/Fowlplaychiken/Wailing-Wilma/releases/tag/v0.1.177)
+
+## Enable heat and cold exposure warnings on foot
+
+In Wailing Wilma 0.1.177, turn on **Heat and cold exposure warnings on foot**. The setting starts off. You need a screen reader that can read the warning on your own HUD. Exposure and damage are different stages. Outside temperature alone does not confirm either. [Screen reading and privacy](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/usage.md)
+
 ## See current ship warnings or check the last alert
 
-The Wailing Wilma panel shows a current warning when one is available. Last Alert recalls a previous callout and can describe a condition that has cleared. Say “Wilma, data check” to check inputs or “Wilma, what did I miss?” for recent log events. An empty display alone cannot establish that the ship is safe. [Warning sources and limits](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/usage.md)
+The Wailing Wilma panel shows a current warning even when Wilma is muted. Last Alert recalls a previous callout and can describe a condition that has cleared. Ask “Wilma, what did I miss?” for recent log events. An empty display alone cannot establish that the ship is safe. [Warning sources and limits](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/usage.md)
 
 ## What does a thruster warning light mean?
 
@@ -68,7 +88,7 @@ No. Wailing Wilma reports warnings. It cannot fly, fire weapons or deploy counte
 
 ## Why did the flight director stop?
 
-Wingman Navigation 0.1.12 ends cues when it detects a landing, seat change, jump or loss of flight data, even with GPS reminders off. Once you’re back in the pilot seat with fresh data and a current route, say “Start flight director.” You steer the ship. Height above the destination gives no guarantee of clearance along the route. [Flight director settings](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#optional-flight-director)
+Wingman Navigation 0.1.12 and Wingman Navigation 0.1.13 stop giving cues after a detected landing, seat change, jump or loss of flight data, even with GPS reminders off. Once you’re back in the pilot seat with fresh data and a current route, say “Start flight director.” You steer the ship. Height above the destination gives no guarantee of clearance along the route. [Flight director settings](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#optional-flight-director)
 
 ## Set GPS for a surface waypoint or a Starmap route
 
@@ -82,12 +102,16 @@ With SetRouteAI 3.2.0 enabled, focus Star Citizen and say “Calibrate Starmap.�
 
 Type /showlocation in Star Citizen chat to supply a new position. “Refresh my GPS” checks the available fix. Wingman Navigation can prompt you after a jump, seat change or completed job. It does not type the command. VerseGuide Desktop can send the position to your account. [Position and privacy](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#privacy-and-removal)
 
+## Connect Wingman Navigation to VerseGuide
+
+With Wingman Navigation 0.1.13, install only one navigation bridge in VerseMFD. For VerseMFD 1.0.13, look for an approved **Wingman Navigation** listing in Marketplace. In Add-ons, open Modules, review the bridge and choose **Allow and start**. Ask “Check navigation setup.” If the listing is unavailable, Desktop overlays and tablet controls still work independently. [How to connect](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
+
 ## Why can’t I hear spoken VerseGuide directions?
 
 On VerseMFD 1.0.12 and VerseMFD 1.0.13, spoken directions need an approved navigation bridge. Ask “Check navigation setup.” Check the current Marketplace listing and the bridge permission in Add-ons. Desktop visuals and music controls work independently. On VerseMFD 1.0.11, use the compatible local bridge instructions. [Bridge setup](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
 
-
 ## Revision history
 
+- 2026-12-21. Added HUD setup, warning meanings, exposure settings and navigation bridge checks.
 - 2026-12-21. Added the combined Windows launcher, Starmap calibration and flight director restart steps.
 - 2026-12-21. Added radio controls, Discord sound and voice permissions, warning displays, timers, navigation and independent screens.

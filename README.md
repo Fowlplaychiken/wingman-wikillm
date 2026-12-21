@@ -24,7 +24,7 @@ Ask **“Will my PTU credits transfer to LIVE?”** or **“How do I enable Game
 
 ## Cockpit help
 
-Try **“How do I tune the radio on my tablet?”**, **“How do I start VerseMFD and Voice Comms together?”** or **“How do I calibrate the Starmap?”** The [cockpit guide](wiki_llm/guides/cockpit-companions.md) explains the optional add-ons and their voice commands.
+Try **“How do I show Wilma warnings on the HUD?”**, **“How do I tune the radio on my tablet?”** or **“How do I calibrate the Starmap?”** The [cockpit guide](wiki_llm/guides/cockpit-companions.md) explains the optional add-ons and their voice commands.
 
 **“When were the field guides reviewed?”** checks the copy you installed. Guides update with skill releases. Enabled publishers refresh separately while Wingman runs. A recent catalog check can still leave individual articles missing.
 
