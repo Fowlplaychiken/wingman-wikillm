@@ -1,6 +1,6 @@
 # Alpha 5.0
 
-Reviewed 2026-12-19.
+Reviewed 2026-12-21.
 
 ## What’s new in LIVE: launch, persistence and wipe
 
@@ -88,7 +88,15 @@ Game build: 5.0-PTU
 
 PTU is a separate test environment. Builds change frequently, so include your exact build and reproduction steps when reporting a problem to the Issue Council. [RSI test server guide](https://support.robertsspaceindustries.com/hc/en-us/articles/115013195927-Public-Test-Universe-PTU-FAQ) · [RSI bug reports](https://support.robertsspaceindustries.com/hc/en-us/articles/115009643527-Bug-Reports-Using-the-Issue-Council)
 
+## Why can VerseMFD show telemetry when Wingman cannot?
+
+Game build: 5.0.0-LIVE
+
+VerseMFD and Wingman can have different telemetry connections. A working tablet alone cannot prove Wingman receives instruments. Wingman 3.2.16 lacks the released native flight instrument feed. Ask “Wilma, data check.” The optional Wingman Flight add-on can provide limited seat and travel context for navigation. It does not supply every ship gauge. [Wilma’s instrument requirements](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/usage.md) · [Wingman Flight](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#which-add-on-do-i-need)
+
 ## Revision history
+
+- 2026-12-21. Distinguished a connected VerseMFD panel from Wingman instrument support.
 
 - 2026-12-19. Added December 18 LIVE release scope, December 19 known issues and released telemetry and StarDeck references. Kept PTU account and reporting guidance under its own channel.
 - 2026-12-14. Added the Alpha 5.0 roadmap preview and PTU setup.

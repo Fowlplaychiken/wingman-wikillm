@@ -11,7 +11,10 @@ from .json_feeds import feed_db_path, feed_status as api_status
 from .coverage import SQLITE_WHITESPACE, full_pages, renamed_articles, verify_inventory
 from .snapshots import read_snapshot_page, search_snapshots
 from .web_sources import in_scope, queue_inventory_urls, read_web_page, search_web_sources, web_coverage
-from .reference import WikiReference, _build_key, _query_terms, build_matches, community_db_path, scope_query
+from .reference import (
+    WikiReference, _build_key, _query_terms, build_matches, community_db_path,
+    match_companion_versions, scope_query,
+)
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS note_revisions (
@@ -440,8 +443,9 @@ def lookup(guides: Path, query: str, game_build=None, db_path=None, *, include_s
         _source_changes(notes, path)
         for item in search_snapshots(query, path, game_build=game_build):
             references.append({**item, "source_kind": "game_api", "api_source": feed.url, "citation": item["url"]})
+    references = match_companion_versions(query, references)
     return {"status": "reference" if references else "no_matching_evidence",
             "requested_game_build": game_build,
             "references": references, "live_state": False,
             "discovery_links": [] if references or game_build is not None or not include_star_citizen else
-            WikiReference.search_catalog(query, db_path)}
+            match_companion_versions(query, WikiReference.search_catalog(query, db_path))}
