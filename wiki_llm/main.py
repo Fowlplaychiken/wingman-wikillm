@@ -9,7 +9,7 @@ from wingman_wiki.library import (
     library_status, lookup, note_history, note_topics, read_page, record_note, review_queue,
 )
 from wingman_wiki.json_feeds import parse_feeds
-from wingman_wiki.reference import community_db_path
+from wingman_wiki.reference import community_db_path, guide_status
 from wingman_wiki.refresh import RefreshScheduler
 from wingman_wiki.source_choices import effective_sources
 from wingman_wiki.source_onboarding import setup_source
@@ -179,13 +179,19 @@ class WingmanWikiLLM(Skill):
             result = {"status": "invalid_request", "reason": str(exc)}
         return json.dumps(result, ensure_ascii=False)
 
-    @tool(name="wikillm_library_status", description="Read enabled sources and offline coverage. Answer the specific question with the relevant figures from this result. Use the supplied totals. Mention historical editions or missing text when relevant. Give the full breakdown when requested. Private notes and overlapping imports are counted separately.", summarize=False)
-    async def wiki_library_status(self, source: Literal["all", "galactapedia", "community"] = "all") -> str:
+    @tool(name="wikillm_library_status", description="Read enabled sources and offline coverage. Use guides for field guide review dates. Answer the specific question with the relevant figures from this result. Use the supplied totals. Mention historical editions or missing text when relevant. Give the full breakdown when requested. Private notes and overlapping imports are counted separately.", summarize=False)
+    async def wiki_library_status(self, source: Literal["all", "galactapedia", "community", "guides"] = "all") -> str:
         """Read local sync and coverage information.
 
         Args:
-            source: Choose the specific Star Citizen library the player named or all for a general question.
+            source: Use guides for review dates, community or galactapedia for online updates, or all.
         """
+        if source == "guides":
+            if not self._sc:
+                return json.dumps({"source": source, "enabled": False})
+            dates = await asyncio.to_thread(guide_status, _GUIDES)
+            return json.dumps({"source": source, **dates, "live_state": False,
+                               "updates": "Guides change with skill releases. The background refresh checks publisher sources."})
         roots, feeds = self._sources()
         result = await asyncio.to_thread(library_status, include_star_citizen=self._sc, roots=roots, feeds=feeds)
         if source != "all":
@@ -201,6 +207,8 @@ class WingmanWikiLLM(Skill):
                                    "reply_guidance": _ANSWER_STYLE})
             return json.dumps({"source": "Star Citizen Wiki", "coverage": result["star_citizen_library"]["community"],
                                "historical_edition": result.get("historical_community_edition"), "reply_guidance": _ANSWER_STYLE})
+        if self._sc:
+            result["starter_guides"] = await asyncio.to_thread(guide_status, _GUIDES)
         if self._source_errors:
             result["source_setup_errors"] = self._source_errors
         scheduler = getattr(self, "_refresh", None)
