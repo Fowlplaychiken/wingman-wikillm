@@ -1,6 +1,6 @@
 # Alpha 5.0
 
-Reviewed 2026-12-21.
+Reviewed 2026-12-23.
 
 ## What’s new in LIVE: launch, persistence and wipe
 
@@ -88,13 +88,21 @@ Game build: 5.0-PTU
 
 PTU is a separate test environment. Builds change frequently, so include your exact build and reproduction steps when reporting a problem to the Issue Council. [RSI test server guide](https://support.robertsspaceindustries.com/hc/en-us/articles/115013195927-Public-Test-Universe-PTU-FAQ) · [RSI bug reports](https://support.robertsspaceindustries.com/hc/en-us/articles/115009643527-Bug-Reports-Using-the-Issue-Council)
 
+## How do I enable Wingman telemetry after an update?
+
+Game build: 5.0.0-LIVE
+
+Wingman AI 3.3.2 on the unstable channel requires a new opt-in. Open **Settings → Star Citizen → Telemetry** and review the data-sharing prompt. If you agree, turn it on. For a game already paired to another app, enter the existing passphrase in **Game passphrase**. Keep it out of chat. Leave **Game actions** off for read-only use. Check **Game Telemetry** in Star Citizen, restart the game and spawn before checking the gauges. [Wingman telemetry setup](https://github.com/ShipBit/wingman-ai/blob/3.3.2/docs/star-citizen-telemetry.md#setup)
+
 ## Why can VerseMFD show telemetry when Wingman cannot?
 
 Game build: 5.0.0-LIVE
 
-VerseMFD and Wingman can have different telemetry connections. A working tablet alone cannot prove Wingman receives instruments. Wingman 3.2.16 lacks the released native flight instrument feed. Ask “Wilma, data check.” The optional Wingman Flight add-on can provide limited seat and travel context for navigation. It does not supply every ship gauge. [Wilma’s instrument requirements](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/usage.md) · [Wingman Flight](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#which-add-on-do-i-need)
+VerseMFD and Wingman can have different telemetry connections. Wingman 3.2.16 lacks the native instrument feed. Wingman 3.3.2 has its own reader. Check **Settings → Star Citizen → Telemetry**, then ask “Wilma, data check” after spawning. Wingman Flight supplies limited seat and travel context only on builds without a released reader. [Wilma’s instrument requirements](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/usage.md) · [Wingman Flight](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#which-add-on-do-i-need)
 
 ## Revision history
+
+- 2026-12-23. Added the Wingman opt-in and steps for a game already paired to another companion.
 
 - 2026-12-21. Distinguished a connected VerseMFD panel from Wingman instrument support.
 
