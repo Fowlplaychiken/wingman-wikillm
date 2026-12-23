@@ -281,6 +281,15 @@ class OfflineLibraryTests(unittest.TestCase):
             ("How do I connect Wingman Navigation 0.1.16 to VerseGuide?", None, "Allow and start"),
             ("What is a component fault in Wilma 0.1.178?", None, "low component health"),
             ("Do I need VerseMFD to use a Wingman cockpit?", None, "separate display"),
+            ("How do I open the Wingman AI 3.3.2 cockpit on my tablet?", None, "Other screens"),
+            ("How do I put Wingman on my tablet?", None, "Other screens"),
+            ("Why is my cockpit empty?", None, "pilot seat"),
+            ("Why did Wingman telemetry stop after the update?", None, "data-sharing prompt"),
+            ("How do I enable Wingman telemetry after updating?", None, "data-sharing prompt"),
+            ("How do I enable Wingman AI 3.3.2 telemetry on Star Citizen 5.0 LIVE?",
+             "5.0-live", "Game passphrase"),
+            ("Does Wingman 3.3.2 need Game actions for telemetry?", None, "read-only use"),
+            ("Why did Wingman 3.3.2 pause during the cockpit simulator?", None, "practice ship"),
             ("Wingman Navigation 0.1.14 stopped the flight director", None, "seat change"),
             ("How do I use GameGlass without the App Store?", None, "app.gameglass.gg"),
             ("Does GameGlass run in Safari on a phone?", None, "app.gameglass.gg"),
@@ -322,7 +331,9 @@ class OfflineLibraryTests(unittest.TestCase):
                                  "Wailing Wilma 0.1.179 exposure",
                                  "Wingman Navigation 0.1.130 flight director",
                                  "VerseMFD 1.0.12 and Wingman Controls 0.1.9",
-                                 "Wingman AI 3.2.16 telemetry on Star Citizen 5.0 PTU"):
+                                 "Wingman AI 3.2.16 telemetry on Star Citizen 5.0 PTU",
+                                 "Wingman 3.3.20 cockpit on my tablet",
+                                 "Wingman 3.3.2 telemetry on Star Citizen 5.0 PTU"):
                     rejected = lookup(GUIDES, question, db_path=self.db)
                     self.assertEqual(rejected["status"], "no_matching_evidence", question)
                     self.assertEqual(rejected["discovery_links"], [])

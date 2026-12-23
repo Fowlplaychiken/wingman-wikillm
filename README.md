@@ -26,7 +26,7 @@ Ask **“Will my PTU credits transfer to LIVE?”** or **“How do I enable Game
 
 ## Cockpit help
 
-Try **“How do I show Wilma warnings on the HUD?”**, **“How do I tune the radio on my tablet?”** or **“Why did Wilma pause during the cockpit simulator?”** The [cockpit guide](wiki_llm/guides/cockpit-companions.md) also covers hard-to-tap phone tabs and reopening a paired display.
+Try **“How do I open the Wingman cockpit on my tablet?”**, **“How do I enable Wingman telemetry after updating?”** or **“Why did Wilma pause during the cockpit simulator?”** The [cockpit guide](wiki_llm/guides/cockpit-companions.md) also covers radio controls, warning displays and phone setup.
 
 **“When were the field guides reviewed?”** checks the copy you installed. Guides update with skill releases. Enabled publishers refresh separately while Wingman runs. A recent catalog check can still leave individual articles missing.
 

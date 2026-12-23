@@ -1,14 +1,22 @@
 # Cockpit displays and voice controls
 
-Reviewed 2026-12-21.
+Reviewed 2026-12-23.
+
+## How do I put the Wingman cockpit on my tablet or phone?
+
+In Wingman AI 3.3.2, open the cockpit and choose **Other screens**. Join the same trusted Wi-Fi, then scan the QR code or type the displayed address into the device’s browser. Keep Wingman open. No extra app or login is required. Anyone on that network with the address can change your layouts. Keep it private. [Wingman tablet setup](https://github.com/ShipBit/wingman-ai/blob/3.3.2/docs/star-citizen-cockpit.md#on-a-tablet-or-phone)
+
+## Why is my cockpit empty?
+
+Wingman 3.3.2 needs a live session for real gauges. In **Settings → Star Citizen**, check the Telemetry switch and any passphrase message. Spawn in the game and take the pilot seat for ship readings. To arrange tiles with the game closed, choose **Start the simulator**. Its readings are examples. [Wingman cockpit setup](https://github.com/ShipBit/wingman-ai/blob/3.3.2/docs/star-citizen-cockpit.md#try-it-without-the-game)
 
 ## Why did Wilma and Navigation pause during the Wingman cockpit simulator?
 
-The simulator can show a practice ship even with Game Telemetry off. Wailing Wilma 0.1.178 pauses instrument reports and Wingman Navigation 0.1.16 pauses route guidance when they detect it. Stop the simulator, allow eight seconds after the next check, then ask “Wilma, data check.” If you still have no readings, check Game Telemetry in Wingman and enter the game. [Wingman simulator preview](https://github.com/ShipBit/wingman-ai/pull/558)
+The Wingman 3.3.2 simulator can show a practice ship even with Game Telemetry off. Wailing Wilma 0.1.178 pauses instrument reports and Wingman Navigation 0.1.16 pauses route guidance when they detect it. Stop the simulator, allow eight seconds after the next check, then ask “Wilma, data check.” If you still have no readings, check Telemetry in Wingman and enter the game. [Wingman simulator](https://github.com/ShipBit/wingman-ai/blob/3.3.2/docs/star-citizen-cockpit.md#try-it-without-the-game)
 
 ## Do I need VerseMFD to use a Wingman cockpit?
 
-Wingman’s cockpit preview groups panels by what you’re doing, such as flying or walking. You can keep a fixed layout. VerseMFD is a separate display with optional tablet controls and VerseGuide directions. A ship panel alone cannot tell which camera you’re using. [Wingman cockpit preview](https://github.com/ShipBit/wingman-ai/pull/558) · [VerseMFD setup](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md)
+Wingman 3.3.2 includes its own cockpit. Its panels can change when you walk, fly or enter combat. You can also keep a fixed layout. VerseMFD is a separate display with optional tablet controls and VerseGuide directions. A ship panel alone cannot tell which camera you’re using. [Wingman cockpit](https://github.com/ShipBit/wingman-ai/blob/3.3.2/docs/star-citizen-cockpit.md) · [VerseMFD setup](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md)
 
 ## Which Wingman skill or VerseMFD module do I need?
 
@@ -143,6 +151,8 @@ Wingman reads ship instruments. The bridge adds your selected VerseGuide route, 
 On VerseMFD 1.0.12 and VerseMFD 1.0.13, spoken directions need an approved navigation bridge. Ask “Check navigation setup.” Confirm the account under **Connect** in VerseGuide Desktop, then check the Marketplace listing and the bridge permission in Add-ons. Desktop visuals and music controls work independently. On VerseMFD 1.0.11, use the compatible local bridge instructions. [Bridge setup](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
 
 ## Revision history
+
+- 2026-12-23. Added Wingman’s Other screens option and who can edit shared layouts.
 
 - 2026-12-21. Added phone tab placement and steps to reopen a paired display.
 
