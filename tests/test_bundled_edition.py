@@ -35,3 +35,21 @@ def test_release_edition_is_offline_and_scoped_to_star_citizen(tmp_path):
         with pytest.raises(snapshots.SnapshotError, match="published edition"):
             snapshots.import_snapshot(db, edition)
         assert read_page(db, url)["text"] == body
+
+
+def test_starter_library_is_shared_but_each_profile_keeps_its_own_notes(tmp_path):
+    from wiki_llm.dependencies.wingman_wiki.library import note_topics, record_note
+    import socket
+
+    first = tmp_path / "first" / "wiki.sqlite3"
+    second = tmp_path / "second" / "wiki.sqlite3"
+    record_note("cargo-bay", "Cargo bay", "Marked the spare bay.", status="reviewed", db_path=first)
+    options = dict(enabled_catalogs=(), import_snapshots=True, include_sc_edition=True)
+    with patch.object(socket, "socket", side_effect=AssertionError("network access")):
+        for db in (first, second):
+            report = refresh_once(db, **options)
+            assert report.sources["imports"]["sources"][0]["page_count"] == 3626
+            assert read_page(db, "https://starcitizen.tools/Aberdeen")["edition_date"] == "2023-09-30"
+        assert not note_topics("cargo bay", second)
+        assert refresh_once(first, **options).sources["imports"]["sources"][0]["status"] == "unchanged"
+        assert [row["slug"] for row in note_topics("cargo bay", first)] == ["cargo-bay"]

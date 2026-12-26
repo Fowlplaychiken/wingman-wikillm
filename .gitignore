@@ -6,3 +6,12 @@ dist/
 .starcitizen-wiki/
 drafts/
 notes/
+.env
+.env.*
+*.sqlite*
+*.db
+*.db-*
+snapshots/
+exports/
+wiki_llm/editions/*
+!wiki_llm/editions/starcitizen.tools-20230930-articles.jsonl.gz

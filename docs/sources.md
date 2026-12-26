@@ -87,6 +87,12 @@ For a large local export, the defaults per file are 512 MiB on disk, 2 GiB expan
 
 The September 30, 2023 starter edition contains eligible Star Citizen Wiki contributor articles distributed under CC BY-SA 4.0, with original links and credits. Redirects, media and identified third-party material were excluded. Newer dated imports take precedence. [Source archive](https://archive.org/details/wiki-starcitizen.tools-20230930) · [Contributor credits](https://starcitizen.tools/Star_Citizen_Wiki:Copyrights) · [License](https://creativecommons.org/licenses/by-sa/4.0/) · [Current publisher content signals](https://starcitizen.tools/robots.txt)
 
+### Build from a clean checkout
+
+Run `python build.py` from the repository root with Python 3.11 or newer. The ZIP in `dist/` includes the field guides and the same [starter edition](../wiki_llm/editions/starcitizen.tools-20230930-articles.jsonl.gz) as the source checkout. The builder checks the edition against the published SHA-256 digest and packages only the listed files. It never reads a player database to build the ZIP.
+
+Each Windows profile has its own library. If you share a sign-in, set `SC_WIKI_DB` to a database in a separate folder for each player. Two database files in one folder still share handwritten notes and offline imports. Use separate Windows accounts for privacy. Back up the whole library folder before switching. Wingman can send relevant notes to your chosen model when answering a question.
+
 ## Galactapedia feed observation (2026-11-22)
 
 On 22 November 2026, WikiLLM followed all 15 pages of RSI’s official article catalog and found **1,479 distinct article IDs**. The local community API edition had English text for **1,478 of those 1,479**. Three article URLs had changed slugs and still matched by ID. **Odin** (`RMNaBDyx6W`) appeared in both catalogs. Its official RSI page and the English community API both displayed an editorial placeholder pending review. Every other official article ID returned offline text through the installed reader. This checks availability by ID. The feed may lag later edits to individual articles. [RSI Galactapedia](https://robertsspaceindustries.com/galactapedia) · [Odin](https://robertsspaceindustries.com/galactapedia/article/RMNaBDyx6W-anvil-odin)

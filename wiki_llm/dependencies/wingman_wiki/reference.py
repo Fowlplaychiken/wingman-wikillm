@@ -427,6 +427,10 @@ def _score(
     heading_hits = len(set(terms) & heading_terms)
     text_hits = len(set(terms) & text_terms)
     summary_hits = len(set(terms) & summary_terms)
+    # The guide index describes the whole page. It cannot substantiate an
+    # unrelated section just because that section has the requested patch.
+    if summary_hits and not (heading_hits or text_hits or title_hits):
+        return 0, 0
     return 4 * title_hits + 3 * heading_hits + 2 * summary_hits + text_hits, len(
         set(terms) & (title_terms | heading_terms | summary_terms | text_terms)
     )
