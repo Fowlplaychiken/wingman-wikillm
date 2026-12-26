@@ -1,5 +1,5 @@
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import socket
 import sqlite3
@@ -246,6 +246,19 @@ class OfflineLibraryTests(unittest.TestCase):
             verb = lookup(GUIDES, "Can I transfer my residence to live in Nyx?", db_path=self.db)
             self.assertIsNone(verb["requested_game_build"])
 
+    def test_flight_procedures_and_build_specific_guidance_are_available_offline(self):
+        cases = (
+            ("How do I get landing clearance and exit the seat?", "Landing Services"),
+            ("What is armor versus hull integrity in Alpha 5.0 PTU?", "protective layer"),
+            ("Does Nyx I weather tell me my suit temperature in 5.0 PTU?", "suit's own status"),
+        )
+        with patch.object(socket, "socket", side_effect=AssertionError("network access")):
+            for question, phrase in cases:
+                with self.subTest(question=question):
+                    result = lookup(GUIDES, question, db_path=self.db)
+                    self.assertIn(phrase, result["references"][0]["excerpt"])
+                    self.assertFalse(result["references"][0]["live_state"])
+
     def test_companion_questions_do_not_change_patch_or_invent_release_support(self):
         cases = (
             ("Why can't I hear directions on VerseMFD 1.0.12?", None, "approved navigation bridge"),
@@ -277,12 +290,28 @@ class OfflineLibraryTests(unittest.TestCase):
              None, "selected VerseGuide route"),
             ("Wingman Navigation 0.1.15 telemetry reader off", None, "pauses these readings"),
             ("Why did Wilma 0.1.178 pause during the cockpit simulator?", None, "practice ship"),
+            ("Why did Wilma 0.1.179 pause during the cockpit simulator?", None, "practice ship"),
+            ("How do I ask Wilma 0.1.179 for my heading?", None, "Instruments"),
+            ("What is a component fault in Wilma 0.1.179?", None, "low component health"),
+            ("Wailing Wilma 0.1.179 exposure", None, "Heat and cold exposure warnings on foot"),
+            ("Open the Wingman Navigation 0.1.17 listing", None, "Add to VerseMFD"),
+            ("Wingman Navigation 0.1.17 duplicate bridge", None, "keep the Marketplace copy"),
+            ("Why did Wingman Navigation 0.1.17 stop the flight director?", None, "seat change"),
+            ("Why can't I hear directions on VerseMFD 1.3.1?", None, "approved navigation bridge"),
             ("Wingman Navigation 0.1.16 simulator", None, "eight seconds"),
             ("How do I connect Wingman Navigation 0.1.16 to VerseGuide?", None, "Allow and start"),
             ("What is a component fault in Wilma 0.1.178?", None, "low component health"),
             ("Do I need VerseMFD to use a Wingman cockpit?", None, "separate display"),
             ("How do I open the Wingman AI 3.3.2 cockpit on my tablet?", None, "Other screens"),
             ("How do I put Wingman on my tablet?", None, "Other screens"),
+            ("How do I open Wingman 3.3.4 on my tablet?", None, "Tablet and phone"),
+            ("Does Wingman AI 3.3.4 find my existing telemetry passphrase?",
+             None, "passphrase automatically"),
+            ("Does Wingman AI 3.3.4 find my telemetry passphrase on Star Citizen 5.0 LIVE?",
+             "5.0-live", "passphrase automatically"),
+            ("Where is the Game passphrase in Wingman 3.3.4?", None, "Advanced"),
+            ("What happens if I start the simulator in Wingman 3.3.4 in-game?",
+             None, "takes over"),
             ("Why is my cockpit empty?", None, "pilot seat"),
             ("Why did Wingman telemetry stop after the update?", None, "data-sharing prompt"),
             ("How do I enable Wingman telemetry after updating?", None, "data-sharing prompt"),
@@ -328,11 +357,13 @@ class OfflineLibraryTests(unittest.TestCase):
                                  "SetRouteAI 3.2.1 Starmap calibration", "VerseMFD 1.0.120 spoken directions",
                                  "Wingman Navigation 0.1.120 flight director",
                                  "Wilma 0.1.1770 component fault",
-                                 "Wailing Wilma 0.1.179 exposure",
+                                 "Wailing Wilma 0.1.1790 exposure",
                                  "Wingman Navigation 0.1.130 flight director",
                                  "VerseMFD 1.0.12 and Wingman Controls 0.1.9",
                                  "Wingman AI 3.2.16 telemetry on Star Citizen 5.0 PTU",
                                  "Wingman 3.3.20 cockpit on my tablet",
+                                 "Wingman 3.3.40 telemetry passphrase",
+                                 "Wingman 3.3.4 telemetry on Star Citizen 5.0 PTU",
                                  "Wingman 3.3.2 telemetry on Star Citizen 5.0 PTU"):
                     rejected = lookup(GUIDES, question, db_path=self.db)
                     self.assertEqual(rejected["status"], "no_matching_evidence", question)
@@ -524,14 +555,17 @@ class OfflineLibraryTests(unittest.TestCase):
         self.assertEqual(note["citation"], "https://starcitizen.tools/Aberdeen")
 
     def test_upstream_change_flags_local_claim_and_preserves_history(self):
-        from contextlib import closing
+        baseline = lookup(GUIDES, "Aberdeen visibility", db_path=self.db)["references"][0]
+        self.assertFalse(baseline.get("needs_review"))
+        reviewed = datetime.fromisoformat(baseline["reviewed"])
+        later = (reviewed + timedelta(days=1)).date().isoformat()
         with closing(sqlite3.connect(self.db)) as conn, conn:
             conn.execute("CREATE TABLE wiki_urls(url TEXT,lastmod TEXT,status TEXT)")
             conn.execute("INSERT INTO wiki_urls VALUES(?,?,?)", (
-                "https://starcitizen.tools/Aberdeen", "2026-11-21", "indexed"))
+                "https://starcitizen.tools/Aberdeen", later, "indexed"))
         found = lookup(GUIDES, "Aberdeen visibility", db_path=self.db)["references"][0]
         self.assertTrue(found["needs_review"])
-        self.assertEqual(found["changed_sources"][0]["lastmod"], "2026-11-21")
+        self.assertEqual(found["changed_sources"][0]["lastmod"], later)
 
     def test_other_game_search_read_and_status_offline_with_preset_disabled(self):
         from wiki_llm.dependencies.wingman_wiki.snapshots import import_snapshot

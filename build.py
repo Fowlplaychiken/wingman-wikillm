@@ -41,6 +41,8 @@ def package_members(version):
         document = (ROOT / name).read_text(encoding="utf-8")
         if name == "README.md":
             document = document.replace("](wiki_llm/guides/", "](guides/")
+        if name == "docs/sources.md":
+            document = document.replace("](../wiki_llm/editions/", "](../editions/")
         members[name] = document.encode()
     for name in BINARY_FILES:
         members[name] = (ROOT / name).read_bytes()
@@ -54,12 +56,13 @@ def build(directory, *, edition=None):
                         (PACKAGE / "default_config.yaml").read_text(encoding="utf-8"), re.M)[1]
     archive = directory / f"wiki_llm-{version}.zip"
     members = package_members(version)
-    if edition is not None:
-        from wiki_llm.dependencies.wingman_wiki.snapshots import EDITION_FILENAME, EDITION_SHA256
-        data = Path(edition).read_bytes()
-        if hashlib.sha256(data).hexdigest() != EDITION_SHA256:
-            raise ValueError("The prepared public edition does not match its release checksum.")
-        members["editions/" + EDITION_FILENAME] = data
+    from wiki_llm.dependencies.wingman_wiki.snapshots import EDITION_FILENAME, EDITION_SHA256
+    # Only the attributed, published edition can enter a player download.
+    source = Path(edition) if edition is not None else PACKAGE / "editions" / EDITION_FILENAME
+    data = source.read_bytes()
+    if hashlib.sha256(data).hexdigest() != EDITION_SHA256:
+        raise ValueError("The prepared public edition does not match its release checksum.")
+    members["editions/" + EDITION_FILENAME] = data
     with zipfile.ZipFile(archive, "w") as bundle:
         for name, data in sorted(members.items()):
             entry = zipfile.ZipInfo("wiki_llm/" + name, (1980, 1, 1, 0, 0, 0))
@@ -75,10 +78,8 @@ def build(directory, *, edition=None):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--out", type=Path, default=ROOT / "dist")
-    cli.add_argument("--edition", type=Path, default=ROOT / "dist/sc-archive-20230930/starcitizen.tools-20230930-articles.jsonl.gz",
-                     help="Verified article file from prepare_sc_edition.py")
+    cli.add_argument("--edition", type=Path,
+                     help="Verify and use a separately prepared copy of the same public edition.")
     args = cli.parse_args()
-    if not args.edition.is_file():
-        cli.error("Prepare the September 2023 edition first, or pass --edition with the prepared file.")
     archive = build(args.out, edition=args.edition)
     print(f"{hashlib.sha256(archive.read_bytes()).hexdigest()}  {archive}")

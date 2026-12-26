@@ -1,6 +1,6 @@
 # Environmental indicators
 
-Reviewed 2026-11-20.
+Reviewed 2026-12-26.
 
 ## On foot and in EVA
 
@@ -28,6 +28,19 @@ Game build: 4.11
 
 CIG renamed the planned 4.11 update to Alpha 5.0. A reference marked 4.11 during development needs a date and build before it can be compared with a 5.0 test recording. PTU and LIVE observations can differ. [CIG Roadmap Roundup](https://robertsspaceindustries.com/en/comm-link/transmission/21422-Roadmap-Roundup-November-4-2026) · [Community 5.0 patch history](https://starcitizen.tools/Update:Star_Citizen_Alpha_5.0.0)
 
+## Nyx I weather and suit temperature
+
+Game build: 5.0-PTU
+
+On Nyx I, the outside temperature can change with location and build. Read
+your suit's own status to check exposure. A storm or thunder on its own
+does not establish a medical condition. The PTU changed surface temperatures
+and later updated weather effects.
+[RSI Alpha 5.0 PTU, build 13371922](https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/star-citizen-alpha-5-0-ptu-patch-notes-8)
+· [RSI Alpha 5.0 PTU, build 13429580](https://robertsspaceindustries.com/spectrum/community/SC/forum/190048/thread/all-waves-star-citizen-alpha-5-0-ptu-patch-notes)
+
 ## Revision history
+
+- 2026-12-26. Added PTU guidance on weather and suit exposure on Nyx I.
 
 - 2026-11-20. Added sourced distinctions for personal survival, surface travel and ship life support.

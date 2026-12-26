@@ -15,10 +15,13 @@ Ask your Wingman about the game while you play. It answers from an offline libra
 
 ## What’s on board?
 
-| Library | What you can read offline |
+| Source | Available with a fresh install |
 | --- | --- |
-| **Star Citizen Wiki** | 3,626 full articles from September 2023. Current pages add titles and short excerpts under the publisher’s indexing rules. [Archive and credits](https://archive.org/details/wiki-starcitizen.tools-20230930) |
-| **RSI Galactapedia** | The 22 November 2026 library held English text for 1,478 of RSI’s 1,479 listed article IDs. RSI lists the remaining entry, Odin, as pending review. Answers cite RSI. [Coverage and sources](docs/sources.md#galactapedia-feed-observation-2026-11-22) |
+| [Field guides](wiki_llm/guides/README.md) | Eight offline guides covering flight, engineering, careers, Star Citizen 5.0 and cockpit setup. |
+| [Star Citizen Wiki](docs/sources.md#community-archive) | 3,626 articles from September 2023. The first local import works offline. Newer titles and excerpts refresh separately. |
+| [RSI Galactapedia](docs/sources.md#galactapedia-feed-observation-2026-11-22) | The optional community feed needs internet for the first download. Saved articles are available offline. |
+
+Your notes, history and added sources stay in your own library. New players get the same starter articles and an empty notebook.
 
 Ask **“How much of the Galactapedia do we have on board?”** for actual coverage on your computer. A count of titles includes pages the library has yet to save.
 
@@ -26,7 +29,7 @@ Ask **“Will my PTU credits transfer to LIVE?”** or **“How do I enable Game
 
 ## Cockpit help
 
-Try **“How do I open the Wingman cockpit on my tablet?”**, **“How do I enable Wingman telemetry after updating?”** or **“Why did Wilma pause during the cockpit simulator?”** The [cockpit guide](wiki_llm/guides/cockpit-companions.md) also covers radio controls, warning displays and phone setup.
+Try **“How do I open the Wingman cockpit on my tablet?”**, **“Will Wingman find my existing telemetry passphrase?”** or **“Why did Wilma pause during the cockpit simulator?”** The [cockpit guide](wiki_llm/guides/cockpit-companions.md) also covers radio controls, warning displays and phone setup.
 
 **“When were the field guides reviewed?”** checks the copy you installed. Guides update with skill releases. Enabled publishers refresh separately while Wingman runs. A recent catalog check can still leave individual articles missing.
 

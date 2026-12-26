@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 import importlib.util
 from pathlib import Path
 import sys
@@ -205,4 +206,10 @@ class CurationTests:
         )
 
 class TestCuration(unittest.TestCase, CurationTests):
-    pass
+    def setUp(self):
+        # Skill preparation reads source choices, even with a fake scheduler.
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        override = patch.dict(os.environ, {"SC_WIKI_DB": str(Path(directory.name) / "wiki.sqlite3")})
+        override.start()
+        self.addCleanup(override.stop)

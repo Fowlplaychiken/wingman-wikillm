@@ -1,3 +1,4 @@
+import hashlib
 import os
 import re
 import shutil
@@ -8,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import build
+from wiki_llm.dependencies.wingman_wiki.snapshots import EDITION_FILENAME, EDITION_SHA256
 from wiki_llm.dependencies.wingman_wiki.library import lookup, record_note
 
 
@@ -41,7 +43,8 @@ class DistributionPrivacyTests(unittest.TestCase):
                 shutil.copyfile(build.ROOT / name, root / name)
             marker = "PRIVATE-OBSERVATION-573A"
             (root / "docs" / "private.webp").write_bytes(marker.encode())
-            for relative in ("guides/personal-draft.md", "notes/local.md", "wiki.sqlite3", "docs/private.webp"):
+            for relative in ("guides/personal-draft.md", "notes/local.md", "wiki.sqlite3", "docs/private.webp",
+                             "editions/personal.jsonl.gz", "snapshots/private.json", "exports/pilot.json"):
                 file = package / relative
                 file.parent.mkdir(parents=True, exist_ok=True)
                 file.write_text(marker, encoding="utf-8")
@@ -53,10 +56,26 @@ class DistributionPrivacyTests(unittest.TestCase):
             version = re.search(r"^version: ([0-9.]+)$", (package / "default_config.yaml").read_text(), re.M)[1]
             namespace = "wingman_wiki_v" + version.replace(".", "_")
             with zipfile.ZipFile(archive) as bundle:
+                edition = "wiki_llm/editions/" + EDITION_FILENAME
                 self.assertEqual(set(bundle.namelist()), {
                     "wiki_llm/" + name.replace("dependencies/wingman_wiki/", f"dependencies/{namespace}/")
-                    for name in (*build.FILES, *build.BINARY_FILES, *build.DOCUMENTS)})
+                    for name in (*build.FILES, *build.BINARY_FILES, *build.DOCUMENTS)} | {edition})
+                self.assertEqual(hashlib.sha256(bundle.read(edition)).hexdigest(), EDITION_SHA256)
                 self.assertFalse(any(marker.encode() in bundle.read(k) for k in bundle.namelist()))
+
+    def test_wrong_or_missing_starter_library_cannot_ship(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            package = Path(tmp) / "wiki_llm"
+            shutil.copytree(build.PACKAGE, package)
+            source = package / "editions" / EDITION_FILENAME
+            with patch.object(build, "PACKAGE", package):
+                source.write_bytes(b"personal export")
+                with self.assertRaisesRegex(ValueError, "checksum"):
+                    build.build(Path(tmp) / "release")
+                source.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    build.build(Path(tmp) / "release")
+            self.assertEqual(list(Path(tmp).rglob("*.zip")), [])
 
     def test_binary_banner_is_exact_and_readme_relative(self):
         members = build.package_members("0.1.2")
@@ -85,5 +104,14 @@ class DistributionPrivacyTests(unittest.TestCase):
             guides = build.PACKAGE / "guides"
             self.assertTrue(lookup(guides, "quasar", db_path=first)["references"])
             self.assertFalse(lookup(guides, "quasar", db_path=other)["references"])
+            notes = first.parent / "notes"
+            notes.mkdir()
+            (notes / "sample.md").write_text(
+                "# SolsticeMap\n\nReviewed 2026-12-01.\n\n## Landmark\n\nSpare filters in bay five.\n",
+                encoding="utf-8",
+            )
+            results = lookup(guides, "SolsticeMap", db_path=first)["references"]
+            self.assertIn("Spare filters", results[0]["excerpt"])
+            self.assertFalse(lookup(guides, "SolsticeMap", db_path=other)["references"])
             self.assertEqual(lookup(guides, "Aberdeen", db_path=first)["references"],
                              lookup(guides, "Aberdeen", db_path=other)["references"])
