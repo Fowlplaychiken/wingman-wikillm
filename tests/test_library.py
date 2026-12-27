@@ -275,6 +275,8 @@ class OfflineLibraryTests(unittest.TestCase):
             ("Which buttons select a custom station in Wingman Controls 0.1.5?", None, "preview a station"),
             ("Why is the song title missing on SC Radio 0.2.11?", None, "mpv"),
             ("Wingman Navigation 0.1.18 duplicate bridge", None, "keep the Marketplace copy"),
+            ("Does Wingman Navigation 0.1.18 stop on a seat change?", None, "seat change"),
+            ("How do I connect Wingman Navigation 0.1.18 to VerseGuide?", None, "Check navigation setup"),
             ("How do I tune my radio on the tablet?", None, "preview a station"),
             ("Which buttons let me select custom stations in Wingman Controls 0.1.4?", None, "custom stations"),
             ("Why is the song title missing on SC Radio 0.2.9?", None, "song titles"),
