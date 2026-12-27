@@ -27,7 +27,7 @@ Ask **“How much of the Galactapedia do we have on board?”** for actual cover
 
 Ask **“Will my PTU credits transfer to LIVE?”** or **“How do I enable Game Telemetry on 5.0 LIVE?”** WikiLLM keeps test and live builds separate. For patch-specific answers, name one build at a time.
 
-Try **“Can I tell what type of missile is incoming?”** The [cockpit guide](wiki_llm/guides/alpha-5.md#how-do-i-tell-the-type-of-an-incoming-missile) explains the warning light and how to read your ship’s decoy and noise counts. WikiLLM can explain an instrument without seeing your current readings.
+Try **“What’s the difference between RADR and MISL?”** The [cockpit guide](wiki_llm/guides/alpha-5.md#what-does-inbound-missile-mean-on-the-hud) distinguishes a warning from a launch control and explains how to read decoy and noise counts. WikiLLM can explain an instrument without seeing your current readings.
 
 ## Cockpit help
 

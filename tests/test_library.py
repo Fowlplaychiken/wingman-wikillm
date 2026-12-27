@@ -392,6 +392,29 @@ class OfflineLibraryTests(unittest.TestCase):
             ptu = lookup(GUIDES, "What does the incoming missile warning mean in 5.0 PTU?", db_path=self.db)
             self.assertFalse(any(r.get("game_build") == "5.0.0-LIVE" for r in ptu["references"]))
 
+    def test_hud_words_distinguish_own_controls_warning_lights_and_inventory(self):
+        cases = (
+            ("What does INBOUND MISSILE mean?", "coming toward your ship"),
+            ("What does LAUNCH MISSILE mean?", "your own launch control"),
+            ("Is a red radar light a missile warning?", "cannot confirm an inbound missile"),
+            ("What’s the difference between RADR and MISL?", "radar and sensors"),
+        )
+        with patch.object(socket, "socket", side_effect=AssertionError("network access")):
+            for question, excerpt in cases:
+                for build in (None, "5.0.0-LIVE"):
+                    with self.subTest(question=question, build=build):
+                        row = lookup(GUIDES, question, build, self.db)["references"][0]
+                        self.assertIn(excerpt, row["excerpt"])
+                        self.assertTrue(row["citation"].endswith("/vehicleannunciator/"))
+                        self.assertFalse(row["live_state"])
+            question = "What do the decoy and noise numbers on the Idris mean?"
+            example = lookup(GUIDES, question, "5.0-PTU", self.db)["references"][0]
+            self.assertIn("grouped digits", example["excerpt"])
+            self.assertIn("WLAigVZ1rSA", example["citation"])
+            self.assertFalse(example["live_state"])
+            live = lookup(GUIDES, question, "5.0.0-LIVE", self.db)
+            self.assertFalse(any("DECOY reads 122" in r["excerpt"] for r in live["references"]))
+
     def test_live_launch_questions_retrieve_reviewed_evidence_offline(self):
         cases = (
             ("Did 5.0 LIVE wipe my progress?", "Long Term Persistence"),
