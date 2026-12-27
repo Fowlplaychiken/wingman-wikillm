@@ -1,6 +1,6 @@
 # Alpha 5.0
 
-Reviewed 2026-12-26.
+Reviewed 2026-12-27.
 
 ## What’s new in LIVE: launch, persistence and wipe
 
@@ -64,6 +64,24 @@ Game build: 5.0.0-LIVE
 
 The official feed exposes pilot instruments, vehicle state and pilot seat, actor vitals and locomotion, and manned turret data when applicable. Available fields depend on the player's situation. Pilot-only instruments can be absent on foot or in a different seat. The SDK lists supported player-triggered non-combat actions, which require the separate Actions option. RSI limits actions to player-triggered use and prohibits gameplay automation. WikiLLM supplies reference material and has no direct game data. [RSI Telemetry API](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/) · [RSI generated API reference](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/)
 
+## How do I tell the type of an incoming missile?
+
+Game build: 5.0.0-LIVE
+
+The incoming missile warning tells you that your ship has raised an alert. The warning light (`misl`) cannot identify the seeker, give the missile’s range or predict time to impact. The type shown beside a countermeasure count describes a pod on your own ship. [RSI warning lights](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/messages/vehicleannunciator/) · [RSI countermeasure pods](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/messages/countermeasures/)
+
+## How do countermeasures work and when should I deploy them?
+
+Game build: 5.0.0-LIVE
+
+Decoys are flares that distract infrared seekers. Noise is chaff that disrupts radar tracking. The warning gives no countdown, so it cannot tell you exactly when to deploy or whether a countermeasure worked. [RSI countermeasure types](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/enums/countermeasures-countermeasuretype/) · [RSI warning lights](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/messages/vehicleannunciator/)
+
+## How many countermeasures do I have left?
+
+Game build: 5.0.0-LIVE
+
+Check the remaining charges on your ship. Each countermeasure pod reports its own type and amount. Keep decoy and noise counts separate. A missing reading leaves the count unknown. WikiLLM has no live inventory. [RSI countermeasure pods](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/messages/countermeasures/) · [RSI countermeasure types](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/enums/countermeasures-countermeasuretype/)
+
 ## StarDeck telemetry actions on Elgato Stream Deck
 
 Game build: 5.0.0-LIVE
@@ -101,6 +119,8 @@ Game build: 5.0.0-LIVE
 VerseMFD and Wingman can have different telemetry connections. Wingman 3.2.16 lacks the native instrument feed. Wingman 3.3.2 and Wingman 3.3.4 have their own reader. Check **Settings → Star Citizen → Telemetry**, then ask “Wilma, data check” after spawning. Wingman Flight supplies limited seat and travel context only on builds without a released reader. [Wilma’s instrument requirements](https://github.com/Fowlplaychiken/Wailing-Wilma/blob/NewRepo/docs/usage.md) · [Wingman Flight](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#which-add-on-do-i-need)
 
 ## Revision history
+
+- 2026-12-27. Explained what an incoming missile warning and the remaining countermeasure counts can tell a pilot.
 
 - 2026-12-26. Updated Wingman 3.3.4 passphrase detection, the manual fallback and the separate Game actions setting.
 

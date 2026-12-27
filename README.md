@@ -27,6 +27,8 @@ Ask **“How much of the Galactapedia do we have on board?”** for actual cover
 
 Ask **“Will my PTU credits transfer to LIVE?”** or **“How do I enable Game Telemetry on 5.0 LIVE?”** WikiLLM keeps test and live builds separate. For patch-specific answers, name one build at a time.
 
+Try **“Can I tell what type of missile is incoming?”** The [cockpit guide](wiki_llm/guides/alpha-5.md#how-do-i-tell-the-type-of-an-incoming-missile) explains the warning light and how to read your ship’s decoy and noise counts. WikiLLM can explain an instrument without seeing your current readings.
+
 ## Cockpit help
 
 Try **“How do I open the Wingman cockpit on my tablet?”**, **“Will Wingman find my existing telemetry passphrase?”** or **“Why did Wilma pause during the cockpit simulator?”** The [cockpit guide](wiki_llm/guides/cockpit-companions.md) also covers radio controls, warning displays and phone setup.
