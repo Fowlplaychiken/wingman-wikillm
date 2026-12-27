@@ -369,6 +369,29 @@ class OfflineLibraryTests(unittest.TestCase):
                     self.assertEqual(rejected["status"], "no_matching_evidence", question)
                     self.assertEqual(rejected["discovery_links"], [])
 
+    def test_missile_warning_is_separate_from_stores_and_companion_capabilities(self):
+        cases = (
+            ("How do I tell the type of an incoming missile?", "cannot identify the seeker", "vehicleannunciator"),
+            ("Can I tell what type of missile is incoming?", "time to impact", "vehicleannunciator"),
+            ("How do countermeasures work?", "radar tracking", "countermeasures-countermeasuretype"),
+            ("When should I deploy countermeasures?", "no countdown", "countermeasures-countermeasuretype"),
+            ("How many countermeasures do I have left?", "no live inventory", "countermeasures"),
+        )
+        with patch.object(socket, "socket", side_effect=AssertionError("network access")):
+            for question, excerpt, endpoint in cases:
+                for build in (None, "5.0.0-LIVE"):
+                    with self.subTest(question=question, build=build):
+                        answer = lookup(GUIDES, question, build, self.db)
+                        row = answer["references"][0]
+                        self.assertIn(excerpt, row["excerpt"])
+                        self.assertEqual(row["game_build"], "5.0.0-LIVE")
+                        self.assertTrue(row["citation"].endswith(f"/{endpoint}/"))
+                        self.assertFalse(row["live_state"])
+            companion = lookup(GUIDES, "Does Wilma deploy countermeasures?", db_path=self.db)
+            self.assertIn("It cannot fly", companion["references"][0]["excerpt"])
+            ptu = lookup(GUIDES, "What does the incoming missile warning mean in 5.0 PTU?", db_path=self.db)
+            self.assertFalse(any(r.get("game_build") == "5.0.0-LIVE" for r in ptu["references"]))
+
     def test_live_launch_questions_retrieve_reviewed_evidence_offline(self):
         cases = (
             ("Did 5.0 LIVE wipe my progress?", "Long Term Persistence"),
