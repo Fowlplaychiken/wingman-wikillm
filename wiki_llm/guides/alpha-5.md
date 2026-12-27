@@ -64,6 +64,30 @@ Game build: 5.0.0-LIVE
 
 The official feed exposes pilot instruments, vehicle state and pilot seat, actor vitals and locomotion, and manned turret data when applicable. Available fields depend on the player's situation. Pilot-only instruments can be absent on foot or in a different seat. The SDK lists supported player-triggered non-combat actions, which require the separate Actions option. RSI limits actions to player-triggered use and prohibits gameplay automation. WikiLLM supplies reference material and has no direct game data. [RSI Telemetry API](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/) · [RSI generated API reference](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/)
 
+## What does INBOUND MISSILE mean on the HUD?
+
+Game build: 5.0.0-LIVE
+
+INBOUND MISSILE warns that a missile is coming toward your ship. The MISL indicator reports that warning. It gives no impact countdown. A symbol or a digit beside the text needs its own explanation for the current build. [RSI warning lights](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/messages/vehicleannunciator/)
+
+## What does LAUNCH MISSILE mean on the HUD?
+
+Game build: 5.0.0-LIVE
+
+LAUNCH MISSILE labels your own launch control. The label alone cannot confirm a launch or an incoming threat. For a missile heading toward your ship, check the separate MISL warning. [RSI warning lights](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/messages/vehicleannunciator/) · [Alpha 5.0 cockpit example at 04:56](https://www.youtube.com/watch?v=EotWJxdHR4o&t=296s)
+
+## Is a red radar light a missile warning? RADR and MISL
+
+Game build: 5.0.0-LIVE
+
+RADR is the radar and sensors indicator. MISL is the incoming missile warning. A red radar light alone cannot confirm an inbound missile. HIT is a separate projectile hit indicator. [RSI warning lights](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/messages/vehicleannunciator/)
+
+## What do the decoy and noise numbers on the Idris mean?
+
+Game build: 5.0-PTU
+
+Read the grouped digits after each label as one number. In this Idris cockpit, DECOY reads 122 while NOISE drops from 34 to 32. A separate 2 appears farther right on each row. Leave that digit out of the remaining charge count. These are example readings from one ship. [Idris countermeasure display at 01:08](https://www.youtube.com/watch?v=WLAigVZ1rSA&t=68s) · [RSI pod fields](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/messages/countermeasures/)
+
 ## How do I tell the type of an incoming missile?
 
 Game build: 5.0.0-LIVE
@@ -120,6 +144,7 @@ VerseMFD and Wingman can have different telemetry connections. Wingman 3.2.16 la
 
 ## Revision history
 
+- 2026-12-27. Distinguished the launch control, inbound banner, radar light and grouped supply counts.
 - 2026-12-27. Explained what an incoming missile warning and the remaining countermeasure counts can tell a pilot.
 
 - 2026-12-26. Updated Wingman 3.3.4 passphrase detection, the manual fallback and the separate Game actions setting.
