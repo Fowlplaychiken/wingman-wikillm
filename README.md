@@ -31,6 +31,8 @@ Try **“What’s the difference between RADR and MISL?”** The [cockpit guide]
 
 ## Cockpit help
 
+Ask **“How do I play Flight Mix?”**, **“Can I save the previous song?”** or **“Does Auto GPS type /showlocation for me?”** The answers are included offline.
+
 Try **“How do I open the Wingman cockpit on my tablet?”**, **“Will Wingman find my existing telemetry passphrase?”** or **“Why did Wilma pause during the cockpit simulator?”** The [cockpit guide](wiki_llm/guides/cockpit-companions.md) also covers radio controls, warning displays and phone setup.
 
 **“When were the field guides reviewed?”** checks the copy you installed. Guides update with skill releases. Enabled publishers refresh separately while Wingman runs. A recent catalog check can still leave individual articles missing.

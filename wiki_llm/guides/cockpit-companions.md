@@ -1,6 +1,6 @@
 # Cockpit displays and voice controls
 
-Reviewed 2026-12-27.
+Reviewed 2026-12-28.
 
 ## How do I put the Wingman cockpit on my tablet or phone?
 
@@ -12,7 +12,7 @@ Wingman 3.3.4 needs a live session for real gauges. In **Settings → Star Citiz
 
 ## Why did Wilma and Navigation pause during the Wingman cockpit simulator?
 
-The simulator in Wingman 3.3.4 and Wingman 3.3.2 can show a practice ship with Game Telemetry off. Wailing Wilma 0.1.179 and Wailing Wilma 0.1.178 pause instrument reports when they detect practice data. Wingman Navigation 0.1.18, Wingman Navigation 0.1.17 and Wingman Navigation 0.1.16 pause route guidance. Wingman 3.3.4 stops a running simulation when it sees a new game session. If you start the simulator again in-game, it takes over until you stop it or restart the game. Stop the simulator, allow eight seconds after the next check, then ask “Wilma, data check.” [Wingman simulator](https://github.com/ShipBit/wingman-ai/blob/3.3.4/docs/star-citizen-cockpit.md#try-it-without-the-game)
+The simulator in Wingman 3.3.4 and Wingman 3.3.2 can show a practice ship with Game Telemetry off. Wailing Wilma 0.1.179 and Wailing Wilma 0.1.178 pause instrument reports when they detect practice data. Wingman Navigation 0.1.21, Wingman Navigation 0.1.20, Wingman Navigation 0.1.18, Wingman Navigation 0.1.17 and Wingman Navigation 0.1.16 pause route guidance. Wingman 3.3.4 stops a running simulation when it sees a new game session. If you start the simulator again in-game, it takes over until you stop it or restart the game. Stop the simulator, allow eight seconds after the next check, then ask “Wilma, data check.” [Wingman simulator](https://github.com/ShipBit/wingman-ai/blob/3.3.4/docs/star-citizen-cockpit.md#try-it-without-the-game)
 
 ## Do I need VerseMFD to use a Wingman cockpit?
 
@@ -20,7 +20,7 @@ Wingman 3.3.4 includes its own cockpit. Its panels can change when you walk, fly
 
 ## Which Wingman skill do I need to install for VerseMFD panels?
 
-Use the [Windows setup ZIP](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.18/VerseMFD-Wingman-Setup.zip) for Wingman Navigation & Tablet Controls, SC Radio, Enhanced Timers and Wailing Wilma. Enable only the skills you want on the same assistant in [Wingman AI](https://www.wingman-ai.com/). In VerseMFD, Wingman Controls connects the panels. Wingman Flight can share seat and travel status. The separate Wingman Navigation add-on handles spoken VerseGuide directions. [Three add-ons](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#which-add-on-do-i-need)
+Use the [Windows setup ZIP](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/latest/download/VerseMFD-Wingman-Setup.zip) for Wingman Navigation & Tablet Controls, SC Radio, Enhanced Timers and Wailing Wilma. Enable only the skills you want on the same assistant in [Wingman AI](https://www.wingman-ai.com/). In VerseMFD, Wingman Controls connects the panels. Wingman Flight can share seat and travel status. The separate Wingman Navigation add-on handles spoken VerseGuide directions. [Three add-ons](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#which-add-on-do-i-need)
 
 ## Open VerseMFD full screen on a phone or tablet without a browser address bar
 
@@ -52,11 +52,11 @@ Each tablet shows one display. Press and hold the screen and choose Pick another
 
 ## Fix a VerseMFD panel that says “Open Wingman to connect” but Wingman is already open
 
-Open your assistant’s skills in Wingman AI and enable **Wingman Navigation & Tablet Controls**. Turn on **Tablet controls**, save and enable SC Radio on that same assistant. In VerseMFD, allow Wingman Controls under Add-ons → Modules. Ask “Check tablet controls.” If the skill is missing, use the [setup ZIP](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.18/VerseMFD-Wingman-Setup.zip). Keep your existing panels. The separate VerseMFD Navigation add-on is optional for radio.
+Open your assistant’s skills in Wingman AI and enable **Wingman Navigation & Tablet Controls**. Turn on **Tablet controls**, save and enable SC Radio on that same assistant. In VerseMFD, allow Wingman Controls under Add-ons → Modules. Ask “Check tablet controls.” If the skill is missing, use the [setup ZIP](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/latest/download/VerseMFD-Wingman-Setup.zip). Keep your existing panels. The separate VerseMFD Navigation add-on is optional for radio.
 
 ## Install the missing Wingman Navigation skill in Wingman AI
 
-Quit Wingman from the tray. Extract the [setup ZIP](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/download/v0.1.18/VerseMFD-Wingman-Setup.zip). Right-click **Install Skills.ps1** and choose **Run with PowerShell** or use the folder steps in **START HERE.html**. Reopen Wingman. Enable Wingman Navigation & Tablet Controls on one assistant. The ZIP includes Wingman Navigation 0.1.18. Keep one copy per skill.
+Quit Wingman from the tray. Extract the [setup ZIP](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/releases/latest/download/VerseMFD-Wingman-Setup.zip). Right-click **Install Skills.ps1** and choose **Run with PowerShell** or use the folder steps in **START HERE.html**. Reopen Wingman. Enable Wingman Navigation & Tablet Controls on one assistant. These steps apply to Wingman Navigation 0.1.18, Wingman Navigation 0.1.20 and Wingman Navigation 0.1.21. Keep one copy per skill.
 
 ## Missing, blank or offline SC Radio and Wingman tablet controls
 
@@ -66,13 +66,33 @@ In Wingman Controls 0.1.5, follow the setup tips on a disconnected panel. For Wi
 
 On the Radio console in Wingman Controls 0.1.4 or Wingman Controls 0.1.5, or on the separate Stations panel, use Prev or Next to preview a station without interrupting playback. This includes custom stations in SC Radio’s station list. Tap Tune within 20 seconds. Back and Skip move between tracks. List starts your personal playlist. [SC Radio](https://github.com/Fowlplaychiken/SC-Radio-Wingman) · [Flight Deck](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/layout/README.md)
 
+## How do I play Flight Mix in SC Radio or select songs on my tablet?
+
+In SC Radio 0.3.0, add MP3 or WAV files to Wingman’s **Audio Library**, then select them under **SC Radio → Personal playlist**. Say “Play Flight Mix” or tap **Prev** or **Next** on the VerseMFD Radio console until Flight Mix appears, then tap **Tune**. If you see “Select songs,” check the playlist on the same assistant as Tablet controls. [Set up Flight Mix](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/usage.md#flight-mix)
+
+## Why did Flight Mix change mood while mining or flying?
+
+SC Radio 0.3.0 favors calm music for mining, salvage and landing, cruise music for quantum travel and energy for combat when Wingman reports those states. Say “Set Flight Mix to calm,” “cruise” or “energy” to keep a mood, then “Follow my flight” to return to automatic choices. Without live readings, local playback continues. “More like this” and “Less like this” guide later picks. [Choose a mood](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/usage.md#flight-mix)
+
+## Can I save the previous song in Flight Mix or record a live stream?
+
+Say “Save this song” or “Save the previous song” in SC Radio 0.3.0. Flight Mix keeps an exact local copy in favorites if the track is still available. Ask “List my favorites” and then “Play favorite one.” Only save music you can copy. Live radio gets a bookmark with the station and available title. SC Radio never records the stream. [Songs and bookmarks](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/usage.md#flight-mix)
+
+## How do I turn off Flight Mix ads or sponsor breaks?
+
+Say “Turn station spots off” or “Skip” to move past a break. Fictional sponsor messages in SC Radio 0.3.0 are off by default. If enabled, they use Wingman’s configured voice, which can have a cost. The switch is separate from Radio Chatter. [Optional breaks](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/usage.md#flight-mix)
+
+## Does Flight Mix need a music generator?
+
+No. SC Radio 0.3.0 plays your own tracks offline. An optional local studio can generate original instrumentals. It requires a compatible service, replay rights and an explicit budget. Generation is off by default. If a request fails, check its ID with the service before clearing the receipt. [Optional studio](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/studio.md)
+
 ## Can I play SC Radio without mpv?
 
-SC Radio 0.2.11 includes Windows playback for Wingman AI 3.3.4 on Windows x64. Try a supported direct station or a local MP3 first. Install mpv for broadcast track names or sources that require it. YouTube and Twitch also need a resolver. A working radio panel can be connected even when a particular stream will not play. [Audio help](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/usage.md)
+SC Radio 0.3.0 and SC Radio 0.2.11 include Windows playback for Wingman AI 3.3.4 on Windows x64. Try a supported direct station or a local MP3 first. Install mpv for broadcast track names or sources that require it. YouTube and Twitch also need a resolver. A working radio panel can be connected even when a particular stream will not play. [Audio help](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/usage.md)
 
 ## Why is the song title missing from my radio display?
 
-SC Radio 0.2.11 can play supported stations and local files on Windows x64 without a separate player. For broadcast song titles it needs mpv and readable station tags. SC Radio 0.2.9 and SC Radio 0.2.10 also rely on the source for titles. For your own music, enable Show personal song titles on paired displays. Files without tags stay unnamed. [Radio settings](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/usage.md#use-a-tablet)
+SC Radio 0.3.0 and SC Radio 0.2.11 can play supported stations and local files on Windows x64 without a separate player. For broadcast song titles it needs mpv and readable station tags. SC Radio 0.2.9 and SC Radio 0.2.10 also rely on the source for titles. For your own music, enable Show personal song titles on paired displays. Files without tags stay unnamed. [Radio settings](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/usage.md#use-a-tablet)
 
 ## Change radio volume on VerseMFD
 
@@ -80,7 +100,7 @@ Wingman Controls 0.1.3, Wingman Controls 0.1.4 and Wingman Controls 0.1.5 offer 
 
 ## Lower or silence my radio during Discord calls
 
-In SC Radio 0.2.10 or SC Radio 0.2.11 enable **Let the Discord voice panel lower music**. Start the [Voice Comms](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice#readme) companion on the PC running VerseMFD. In the Voice Comms 0.1.0 panel, choose Lower for one quarter of the current music level, Silence for zero, or Off. SC Radio fades back to your latest volume. Desktop audio mode includes Discord notifications. Your game volume stays the same. [Radio preferences](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/usage.md#use-a-tablet)
+In SC Radio 0.3.0, SC Radio 0.2.11 or SC Radio 0.2.10, enable **Let the Discord voice panel lower music**. Start the [Voice Comms](https://github.com/Fowlplaychiken/VerseMFD-Discord-Voice#readme) companion on the PC running VerseMFD. In the Voice Comms 0.1.0 panel, choose Lower for one quarter of the current music level, Silence for zero, or Off. SC Radio fades back to your latest volume. Desktop audio mode includes Discord notifications. Your game volume stays the same. [Radio preferences](https://github.com/Fowlplaychiken/SC-Radio-Wingman/blob/NewRepo/docs/usage.md#use-a-tablet)
 
 ## Why does Voice Comms show audio instead of who is speaking on Discord?
 
@@ -136,7 +156,7 @@ No. Wailing Wilma reports warnings. It cannot fly, fire weapons or deploy counte
 
 ## Why did the flight director stop after a seat change?
 
-Wingman Navigation 0.1.17 or Wingman Navigation 0.1.18 stops giving cues after a detected landing, seat change, jump or loss of flight data, even with GPS reminders off. Once you’re back in the pilot seat with fresh data and a current route, say “Start flight director.” You steer the ship. Check terrain clearance along the route. This also applies to Wingman Navigation 0.1.16, Wingman Navigation 0.1.12, Wingman Navigation 0.1.13, Wingman Navigation 0.1.14 and Wingman Navigation 0.1.15. [Flight director settings](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#optional-flight-director)
+Wingman Navigation 0.1.21, Wingman Navigation 0.1.20, Wingman Navigation 0.1.17 or Wingman Navigation 0.1.18 stops giving cues after a detected landing, seat change, jump or loss of flight data, even with GPS reminders off. Once you’re back in the pilot seat with fresh data and a current route, say “Start flight director.” You steer the ship. Check terrain clearance along the route. This also applies to Wingman Navigation 0.1.16, Wingman Navigation 0.1.12, Wingman Navigation 0.1.13, Wingman Navigation 0.1.14 and Wingman Navigation 0.1.15. [Flight director settings](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#optional-flight-director)
 
 ## Set GPS for a surface waypoint or a Starmap route
 
@@ -150,17 +170,25 @@ With SetRouteAI 3.2.0 enabled, focus Star Citizen and say “Calibrate Starmap.�
 
 Type /showlocation in Star Citizen chat to supply a new position. “Refresh my GPS” checks the available fix. Wingman Navigation can prompt you after a jump, seat change or completed job. It does not type the command. VerseGuide Desktop can send the position to your account. [Position and privacy](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#privacy-and-removal)
 
+## How do I start Auto GPS in Wingman Navigation?
+
+Connect VerseGuide, enable telemetry and take the pilot seat. In Wingman Navigation 0.1.20 or Wingman Navigation 0.1.21, say “Start auto GPS” and then “Confirm auto GPS” within 45 seconds. Say “Auto GPS status” or “Stop auto GPS.” Checks pause during jumps. Leaving the seat or losing its reading ends the session. Landing alone does not. [Auto GPS setup](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#auto-gps)
+
+## Does Auto GPS type /showlocation for me?
+
+No. Auto GPS checks VerseGuide’s latest fix or estimate at the chosen interval. It never types in chat. When you need a fresh fix, enter /showlocation in Star Citizen chat. The game copies your position to the clipboard for VerseGuide Desktop. A separate Read position shortcut can behave differently. [How positions update](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#auto-gps)
+
 ## How do I open the Wingman Navigation listing or fix a duplicate bridge?
 
-With Wingman Navigation 0.1.17 or Wingman Navigation 0.1.18, say “Open the Wingman Navigation listing.” In VerseMFD 1.3.1, choose **Add to VerseMFD**, then review the module in **Add-ons → Modules**. Choose **Allow and start** to connect it. If two copies appear, keep the Marketplace copy, remove only the older local bridge and restart VerseMFD. Keep Wingman Controls and your layouts. Ask “Check navigation setup.” Waiting for game telemetry is normal when the game is closed. [Connect the bridge](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/v0.1.17/docs/guide.md#connect-the-bridge)
+With Wingman Navigation 0.1.21, Wingman Navigation 0.1.20, Wingman Navigation 0.1.17 or Wingman Navigation 0.1.18, say “Open the Wingman Navigation listing.” In VerseMFD 1.3.1, choose **Add to VerseMFD**, then review the module in **Add-ons → Modules**. Choose **Allow and start** to connect it. If two copies appear, keep the Marketplace copy, remove only the older local bridge and restart VerseMFD. Keep Wingman Controls and your layouts. Ask “Check navigation setup.” Waiting for game telemetry is normal when the game is closed. [Connect the bridge](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/v0.1.17/docs/guide.md#connect-the-bridge)
 
 ## Connect Wingman Navigation to VerseGuide
 
-Install only one navigation bridge in VerseMFD for Wingman Navigation 0.1.18, Wingman Navigation 0.1.17, Wingman Navigation 0.1.16, Wingman Navigation 0.1.15, Wingman Navigation 0.1.14 or Wingman Navigation 0.1.13. For VerseMFD 1.0.13, look for an approved **Wingman Navigation** listing in Marketplace. In Add-ons, open Modules, review the bridge and choose **Allow and start**. Ask “Check navigation setup.” If the listing is unavailable, Desktop overlays and tablet controls still work independently. [How to connect](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
+Install only one navigation bridge in VerseMFD for Wingman Navigation 0.1.21, Wingman Navigation 0.1.20, Wingman Navigation 0.1.18, Wingman Navigation 0.1.17, Wingman Navigation 0.1.16, Wingman Navigation 0.1.15, Wingman Navigation 0.1.14 or Wingman Navigation 0.1.13. For VerseMFD 1.0.13, look for an approved **Wingman Navigation** listing in Marketplace. In Add-ons, open Modules, review the bridge and choose **Allow and start**. Ask “Check navigation setup.” If the listing is unavailable, Desktop overlays and tablet controls still work independently. [How to connect](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
 
 ## Why does Wingman need the VerseGuide bridge if it already reads telemetry?
 
-Wingman reads ship instruments. The bridge adds your selected VerseGuide route, turn guidance, arrival estimate and overlay status. Wingman Navigation 0.1.15 pauses these readings and flight cues when Wingman offers telemetry but its reader is off. The same setting applies to Wingman Navigation 0.1.16, Wingman Navigation 0.1.17 and Wingman Navigation 0.1.18. Only builds without a released reader can use the optional Wingman Flight feed. Tablet music and timers work independently. [Navigation and privacy](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#privacy-and-removal)
+Wingman reads ship instruments. The bridge adds your selected VerseGuide route, turn guidance, arrival estimate and overlay status. Wingman Navigation 0.1.15 pauses these readings and flight cues when Wingman offers telemetry but its reader is off. The same setting applies to Wingman Navigation 0.1.21, Wingman Navigation 0.1.20, Wingman Navigation 0.1.16, Wingman Navigation 0.1.17 and Wingman Navigation 0.1.18. Only builds without a released reader can use the optional Wingman Flight feed. Tablet music and timers work independently. [Navigation and privacy](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#privacy-and-removal)
 
 ## VerseMFD says connected but Wingman can’t read navigation after a restart
 
@@ -171,6 +199,8 @@ Wingman reads ship instruments. The bridge adds your selected VerseGuide route, 
 On VerseMFD 1.3.1, VerseMFD 1.0.12 and VerseMFD 1.0.13, spoken directions need an approved navigation bridge. Ask “Check navigation setup.” Confirm the account under **Connect** in VerseGuide Desktop, then check the Marketplace listing and the bridge permission in Add-ons. Desktop visuals and music controls work independently. On VerseMFD 1.0.11, use the compatible local bridge instructions. [Bridge setup](https://github.com/Fowlplaychiken/SC-VerseMFD-Wingman-Module/blob/NewRepo/docs/guide.md#connect-the-bridge)
 
 ## Revision history
+
+- 2026-12-28. Added Flight Mix, favorites, station breaks and Auto GPS. Setup links follow the current Windows release.
 
 - 2026-12-27. Separated skill installation, the VerseGuide connection and flight director seat changes.
 
