@@ -13,6 +13,10 @@ Ask your Wingman about the game while you play. It answers from an offline libra
 
 **Lookups work offline.** WikiLLM reads saved articles and notes on your PC. Adding an online source and checking for updates use the internet separately. You can turn off **Check online wikis for updates** and keep searching your library.
 
+Try **“How do I start Auto GPS?”** followed by **“How do I turn it off?”** Wingman can pass the subject from your conversation. If it is unclear, WikiLLM asks which feature you mean. The lookup keeps no conversation history.
+
+**Want a picture?** Say “Show me a diagram of quantum travel” or “Draw a chart of mining”. When a reviewed guide matches, WikiLLM requests a separate local window with steps you can follow. You can also say “Show me a diagram of that” immediately after a matching guide lookup. Close the window when finished. A guide describes the procedure. Check the game for your current readings.
+
 ## What’s on board?
 
 | Source | Available with a fresh install |

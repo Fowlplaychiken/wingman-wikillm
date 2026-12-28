@@ -57,6 +57,56 @@ def _load_main_module():
 
 
 class CurationTests:
+    def test_a_lookup_does_not_open_a_window_and_a_clear_loses_the_previous_guide(self):
+        module = _load_main_module()
+        skill = module.WingmanWikiLLM()
+        skill._sc = True
+        messages = []
+        notes = []
+        async def add_note(text):
+            notes.append(text)
+        skill.wingman = SimpleNamespace(conversation=SimpleNamespace(
+            history=lambda: list(messages), add_note=add_note))
+        with tempfile.TemporaryDirectory() as temp, patch.object(
+                skill, "_sources", return_value=((), ())), patch.object(
+                module, "present", return_value="Requested a separate local view.") as shown:
+            skill.get_generated_files_dir = lambda: temp
+            async def interact():
+                await skill.on_add_user_message("How does quantum travel work?")
+                messages.append({"role": "user", "content": "How does quantum travel work?"})
+                await skill.wiki_lookup("quantum travel")
+                shown.assert_not_called()
+                self.assertFalse(notes)
+                await skill.on_add_user_message("Show me a diagram of that.")
+                self.assertEqual(shown.call_count, 1)
+                self.assertEqual(shown.call_args.args[1]["heading"], "Quantum travel and navigation")
+                messages.clear()
+                await skill.on_add_user_message("Show me a diagram of that.")
+                self.assertIn("No matching", notes[-1])
+                await skill.on_add_user_message("Don't draw a chart of mining.")
+                skill._sc = False
+                await skill.on_add_user_message("Show a diagram of quantum travel.")
+                self.assertEqual(shown.call_count, 1)
+            asyncio.run(interact())
+
+    def test_lookup_preserves_the_assistants_explicit_subject_without_global_memory(self):
+        module = _load_main_module()
+        skill = module.WingmanWikiLLM()
+        skill._sc = True
+        with tempfile.TemporaryDirectory() as temp, patch.object(skill, "_sources", return_value=((), ())):
+            lookup = module.lookup
+            def isolated(*args, **kwargs):
+                return lookup(*args, **kwargs, db_path=Path(temp) / "offline.db")
+            with patch.object(module, "lookup", side_effect=isolated):
+                self.assertIn("follow_up_topic", asyncio.run(skill.get_prompt()))
+                async def turns():
+                    return await asyncio.gather(*(skill.wiki_lookup("How do I stop it?", follow_up_topic=subject)
+                                                  for subject in ("Auto GPS", "Flight Mix", None)))
+                gps, radio, ambiguous = map(json.loads, asyncio.run(turns()))
+                self.assertIn("Stop auto GPS", gps["references"][0]["excerpt"])
+                self.assertIn("Stop the music", radio["references"][0]["excerpt"])
+                self.assertEqual(ambiguous["status"], "needs_topic")
+
     def test_field_guide_dates_are_offline_and_respect_disabled_guides(self):
         module = _load_main_module()
         skill = module.WingmanWikiLLM()

@@ -7,6 +7,10 @@ from pathlib import Path
 import tempfile
 import unittest
 from contextlib import closing
+from datetime import datetime, timezone
+from unittest.mock import patch
+
+from wiki_llm.dependencies.wingman_wiki import snapshots
 
 from wiki_llm.dependencies.wingman_wiki.snapshots import (
     SnapshotError,
@@ -308,6 +312,24 @@ class SnapshotTests(unittest.TestCase):
         assert search_snapshots("shared", db)[0]["source_id"] == tied
         assert read_snapshot_page(db, article["url"])["source_id"] == tied
         assert import_snapshot(db, first)["status"] == "unchanged"
+
+    def test_publication_order_survives_a_coarse_clock_and_replacing_one_source(self):
+        class FrozenClock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime(2026, 10, 1, tzinfo=timezone.utc)
+
+        db = self.tmp_path / "wiki.sqlite3"
+        first, second = sorted((self.tmp_path / "one.jsonl", self.tmp_path / "two.jsonl"),
+                               key=snapshots._source_id)
+        url = "https://shared.example.org/page"
+        with patch.object(snapshots, "datetime", FrozenClock):
+            for source, change in ((first, "old"), (second, "updated"), (first, "revised")):
+                source.write_text(json.dumps({"url": url, "title": "Shared",
+                                              "text": "shared " + change}) + "\n", encoding="utf-8")
+                current = import_snapshot(db, source)["source_id"]
+                assert read_snapshot_page(db, url)["source_id"] == current
+                assert [row["source_id"] for row in search_snapshots("shared", db)] == [current]
 
     def test_newest_source_revision_wins_before_matching_search_terms(self):
         db = self.tmp_path / "wiki.sqlite3"

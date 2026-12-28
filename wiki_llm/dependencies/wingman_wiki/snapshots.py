@@ -11,7 +11,7 @@ import bz2
 import gzip
 from html.parser import HTMLParser
 import ipaddress
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from collections import Counter
 from contextlib import ExitStack, closing
 import io
@@ -636,6 +636,14 @@ def import_snapshot(db_path: Path | str, path: Path | str, *,
             db.execute("BEGIN IMMEDIATE")
             if _stat_key(source_path.stat()) != _stat_key(original_stat):
                 raise SnapshotError("snapshot changed before publication")
+            # Imports can finish on the same clock tick. Serialize the fallback
+            # order under the write lock, without changing publisher revisions.
+            published = datetime.now(timezone.utc)
+            latest = _snapshot_timestamp(db.execute(
+                "SELECT max(imported_at) FROM snapshot_sources").fetchone()[0])
+            if latest and latest >= published.isoformat(timespec="microseconds"):
+                published = datetime.fromisoformat(latest) + timedelta(microseconds=1)
+            imported_at = published.isoformat(timespec="microseconds")
             previous_source = db.execute("SELECT 1 FROM snapshot_sources WHERE source_id=?",
                                          (source_id,)).fetchone() is not None
             db.execute("CREATE TEMP TABLE snapshot_delta(page_key TEXT PRIMARY KEY)")
@@ -651,7 +659,6 @@ def import_snapshot(db_path: Path | str, path: Path | str, *,
                     WHERE p.source_id=? AND NOT EXISTS (SELECT 1 FROM snapshot_stage s
                         WHERE s.page_key=p.page_key)""", (source_id,))
                 db.execute("CREATE INDEX snapshot_stage_url ON snapshot_stage(url)")
-                observed_at = datetime.now(timezone.utc).isoformat(timespec="microseconds")
                 db.execute("""INSERT OR REPLACE INTO source_changes
                     SELECT p.url,?,'snapshot_page_removed' FROM snapshot_pages p
                     WHERE p.source_id=? AND NOT EXISTS (SELECT 1 FROM snapshot_stage s WHERE s.url=p.url)
@@ -662,7 +669,7 @@ def import_snapshot(db_path: Path | str, path: Path | str, *,
                     FROM snapshot_stage s LEFT JOIN snapshot_pages p ON p.url=s.url AND p.source_id=?
                     WHERE p.url IS NULL OR (p.title,p.body,p.revision,p.revision_timestamp)
                         IS NOT (s.title,s.body,s.revision,s.revision_timestamp)""",
-                    (observed_at, source_id, observed_at, source_id))
+                    (imported_at, source_id, imported_at, source_id))
                 db.execute("""DELETE FROM snapshot_search WHERE source_id=?
                     AND page_key IN (SELECT page_key FROM snapshot_delta)""", (source_id,))
                 db.execute("""DELETE FROM snapshot_pages WHERE source_id=?
@@ -674,7 +681,6 @@ def import_snapshot(db_path: Path | str, path: Path | str, *,
                 JOIN snapshot_delta USING(page_key)""", (source_id,))
             db.execute("""INSERT INTO snapshot_search(source_id,page_key,title,body)
                 SELECT ?,page_key,title,body FROM snapshot_stage JOIN snapshot_delta USING(page_key)""", (source_id,))
-            imported_at = datetime.now(timezone.utc).isoformat(timespec="microseconds")
             db.execute("""INSERT INTO snapshot_sources(source_id,file_name,file_format,source_origin,
                 content_sha256,file_size,page_count,imported_at) VALUES(?,?,?,?,?,?,?,?)
                 ON CONFLICT(source_id) DO UPDATE SET file_name=excluded.file_name,

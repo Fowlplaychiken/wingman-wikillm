@@ -26,6 +26,9 @@ class DistributionPrivacyTests(unittest.TestCase):
             self.assertIn("](" + guide + ")", readme)
             self.assertTrue((skill / "logo.png").read_bytes().startswith(b"\x89PNG"))
             self.assertEqual(guide_status(skill / "guides")["status"], "ready")
+            views = list((skill / "dependencies").glob("wingman_wiki_v*/field_view.py"))
+            self.assertEqual(len(views), 1)
+            self.assertTrue(views[0].with_suffix(".html").is_file())
             page = skill / guide
             page.write_text(re.sub(r"Reviewed \d{4}-\d\d-\d\d", "Reviewed 2026-02-30",
                                    page.read_text(encoding="utf-8")), encoding="utf-8")
