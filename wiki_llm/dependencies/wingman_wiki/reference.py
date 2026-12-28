@@ -62,9 +62,12 @@ _VERSION = (
 )
 # A named companion release is part of the topic. It cannot select a Star
 # Citizen patch. Retain the exact product and version when matching a guide.
-_COMPANION_RELEASE = re.compile(
+_COMPANION_NAME = re.compile(
     r"\b(?P<product>versemfd|verseguide desktop|wingman(?: ai| navigation| controls| flight)?"
-    r"|(?:wailing )?wilma|sc radio|enhanced timers|wikillm|gameglass|voice comms|setrouteai)"
+    r"|(?:wailing )?wilma|sc radio|enhanced timers|wikillm|gameglass|voice comms|setrouteai)\b", re.I,
+)
+_COMPANION_RELEASE = re.compile(
+    _COMPANION_NAME.pattern +
     r"\s+(?:version\s+)?v?(?P<number>[0-9]+(?:\.[0-9]+){1,3}[a-z]?)"
     r"(?![\w-]|\.\w|\s+(?:e?ptu|live)\b)",
     re.I,
@@ -109,9 +112,19 @@ def _eligible_public_citation(url: str) -> bool:
     return parsed.scheme == "https" and not parsed.query and not parsed.fragment
 
 
-def _companion_releases(text: str) -> set[tuple[str, str]]:
-    return {(m["product"].lower().removesuffix(" ai").removeprefix("wailing "), m["number"].lower())
-            for m in _COMPANION_RELEASE.finditer(text)}
+_ALSO_LISTED = re.compile(r" \(also (\d+\.\d+\.\d+(?:, \d+\.\d+\.\d+){0,15})\)")
+
+
+def _companion_releases(text: str, *, include_list: bool = False) -> set[tuple[str, str]]:
+    releases = set()
+    for match in _COMPANION_RELEASE.finditer(text):
+        product = match["product"].lower().removesuffix(" ai").removeprefix("wailing ")
+        releases.add((product, match["number"].lower()))
+        # Only an explicit list next to this product can extend its coverage.
+        # An intervening game patch or a neighbouring tool is never a match.
+        if include_list and (extra := _ALSO_LISTED.match(text, match.end())):
+            releases.update((product, version) for version in extra[1].split(", "))
+    return releases
 
 
 def match_companion_versions(query: str, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -122,8 +135,12 @@ def match_companion_versions(query: str, rows: list[dict[str, Any]]) -> list[dic
     return [
         row for row in rows
         if requested.issubset(_companion_releases(
-            " ".join(str(row.get(field) or "") for field in ("title", "section", "excerpt"))
+            " ".join(str(row.get(field) or "") for field in ("title", "section", "excerpt")),
+            include_list=True,
         ))
+        and all(feature not in query.casefold() or feature in
+                " ".join(str(row.get(k) or "") for k in ("section", "excerpt", "title")).casefold()
+                for feature in ("flight mix", "auto gps"))
     ]
 
 
@@ -137,6 +154,52 @@ def _query_terms(query: object) -> tuple[str, ...]:
         if word not in _STOP_WORDS and word not in terms:
             terms.append(word)
     return tuple(terms[:24])
+
+
+_SHORT_ACTION = re.compile(
+    r"(?:(?:how|where)\s+)?(?:(?:do|can|could|should|would)\s+(?:i|we|you)\s+)?"
+    r"(?:please\s+)?(?P<verb>turn|switch|set|start|stop|enable|disable|install|open|use|configure|"
+    r"restart|pause|resume|cancel|remove|connect|disconnect|reconnect|mute|unmute)"
+    r"(?:\s+(?P<before>on|off|up))?\s+(?:it|that|this|them|those)"
+    r"(?:\s+(?P<after>on|off|up))?(?:\s+again)?[?.!]*", re.I,
+)
+_VERSION_FOLLOWUP = re.compile(
+    r"(?:what|how) about (?:version )?v?([0-9]+(?:\.[0-9]+){1,3}[a-z]?)[?.!]*", re.I,
+)
+
+
+def resolve_follow_up(query: str, topic: str | None) -> tuple[str, str | None]:
+    """Resolve only subjectless follow-ups. Never cache a player's previous topic."""
+    short = " ".join(query.split())
+    action = _SHORT_ACTION.fullmatch(short)
+    version = _VERSION_FOLLOWUP.fullmatch(short)
+    if not (action or version):
+        return query, None
+    if topic is None or (isinstance(topic, str) and not topic.strip()):
+        raise LookupError("Ask which feature the player means.")
+    if not _query_terms(topic) or not topic.isprintable():
+        raise ValueError("invalid_follow_up_topic")
+    topic = " ".join(topic.split())
+    if version:
+        # Never reinterpret a bare version as a game patch or guess between two apps.
+        matches = list(_COMPANION_NAME.finditer(topic))
+        if len(matches) != 1:
+            raise LookupError("Ask which app or game build the player means.")
+        release = _COMPANION_RELEASE.search(topic)
+        end = release.end() if release else matches[0].end()
+        resolved = topic[:matches[0].end()] + " " + version[1] + topic[end:]
+        return resolved, resolved
+    verb = action["verb"].lower()
+    particle = action["before"] or action["after"] or ""
+    if particle.lower() == "off" or verb == "disable":
+        verb, particle = "stop", ""
+    return f"{verb} {particle} {topic}".replace("  ", " "), topic
+
+
+def matches_topic(row: dict, topic: str) -> bool:
+    """Do not let a shared verb alone authorize a different subject."""
+    text = " ".join(str(row.get(k) or "") for k in ("title", "section", "excerpt"))
+    return set(_query_terms(topic)).issubset(_QUERY_WORD.findall(_LINK.sub("", text.lower())))
 
 
 def _decode(path: Path, limit: int) -> str:
@@ -540,7 +603,7 @@ class WikiReference:
                     )
                     if not matched or matched < min(2, len(terms)):
                         continue
-                    if releases and not releases.issubset(_companion_releases(section["text"])):
+                    if releases and not releases.issubset(_companion_releases(section["text"], include_list=True)):
                         continue
                     scoped_build = section["game_build"]
                     if not build_matches(scoped_build, requested_build) and not (

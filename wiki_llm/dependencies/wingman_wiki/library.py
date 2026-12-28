@@ -13,7 +13,7 @@ from .snapshots import read_snapshot_page, search_snapshots
 from .web_sources import in_scope, queue_inventory_urls, read_web_page, search_web_sources, web_coverage
 from .reference import (
     WikiReference, _build_key, _note_terms, _query_terms, build_matches, community_db_path,
-    match_companion_versions, scope_query,
+    match_companion_versions, matches_topic, resolve_follow_up, scope_query,
 )
 
 _SCHEMA = """
@@ -414,11 +414,20 @@ def library_status(db_path=None, *, include_star_citizen=True, roots=(), feeds=(
 
 
 def lookup(guides: Path, query: str, game_build=None, db_path=None, *, include_star_citizen=True,
-           roots=(), feeds=(), notes_only=False):
+           roots=(), feeds=(), notes_only=False, follow_up_topic=None):
     db_path = community_db_path(db_path)
     if type(notes_only) is not bool or not _query_terms(query):
         return {"status": "invalid_query", "references": [], "discovery_links": []}
     try:
+        query, subject = resolve_follow_up(query, follow_up_topic)
+    except LookupError as error:
+        return {"status": "needs_topic", "reason": str(error), "live_state": False,
+                "references": [], "discovery_links": []}
+    except ValueError as error:
+        return {"status": "invalid_query", "reason": str(error), "references": [], "discovery_links": []}
+    try:
+        if not _query_terms(query):
+            raise ValueError("invalid_query")
         query, game_build = scope_query(query, game_build)
     except ValueError as error:
         return {"status": "invalid_query", "reason": str(error), "references": [], "discovery_links": []}
@@ -440,6 +449,8 @@ def lookup(guides: Path, query: str, game_build=None, db_path=None, *, include_s
                 "references": [], "discovery_links": []}
     if notes_only:
         references = match_companion_versions(query, notes + manual)
+        if subject:
+            references = [row for row in references if matches_topic(row, subject)]
         _source_changes(references, db_path)
         for _, path in _api_libraries(db_path, feeds):
             _source_changes(notes, path)
@@ -458,8 +469,10 @@ def lookup(guides: Path, query: str, game_build=None, db_path=None, *, include_s
         for item in search_snapshots(query, path, game_build=game_build):
             references.append({**item, "source_kind": "game_api", "api_source": feed.url, "citation": item["url"]})
     references = match_companion_versions(query, references)
+    if subject:
+        references = [row for row in references if matches_topic(row, subject)]
     return {"status": "reference" if references else "no_matching_evidence",
             "requested_game_build": game_build,
             "references": references, "live_state": False,
-            "discovery_links": [] if references or game_build is not None or not include_star_citizen else
+            "discovery_links": [] if references or subject or game_build is not None or not include_star_citizen else
             match_companion_versions(query, WikiReference.search_catalog(query, db_path))}

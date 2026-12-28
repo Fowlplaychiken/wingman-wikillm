@@ -259,6 +259,52 @@ class OfflineLibraryTests(unittest.TestCase):
                     self.assertIn(phrase, result["references"][0]["excerpt"])
                     self.assertFalse(result["references"][0]["live_state"])
 
+    def test_short_followups_require_a_topic_and_never_reuse_another_callers_search(self):
+        def ask(query, **opts):
+            return lookup(GUIDES, query, db_path=self.db, **opts)
+
+        with patch.object(socket, "socket", side_effect=AssertionError("network access")):
+            self.assertIn("Confirm auto GPS", ask("How do I start Auto GPS?")["references"][0]["excerpt"])
+            for query in ("How do I turn it off?", "How do I set it up?", "How do I stop it?",
+                          "How do I switch that off?", "Can I disable it?", "What about 0.2.11?"):
+                with self.subTest(query=query):
+                    result = ask(query)
+                    self.assertEqual(result["status"], "needs_topic")
+                    self.assertEqual(result["references"], [])
+                    self.assertEqual(result["discovery_links"], [])
+                    self.assertFalse(result["live_state"])
+            for question, topic, answer in (
+                ("How do I turn it off?", "Auto GPS", "Stop auto GPS"),
+                ("How do I stop it?", "Flight Mix", "Stop the music"),
+                ("How do I set it up?", "Voice Comms 0.1.3", "START HERE.html"),
+                ("Can I disable it?", "Auto GPS in Wingman Navigation 0.1.21", "Stop auto GPS"),
+                ("What about 0.1.3?", "Voice Comms 0.1.1", "START HERE.html"),
+            ):
+                with self.subTest(question=question, topic=topic):
+                    result = ask(question, follow_up_topic=topic)
+                    self.assertIn(answer, result["references"][0]["excerpt"])
+                    self.assertIsNone(result["requested_game_build"])
+            self.assertEqual(ask("How do I stop it?")["status"], "needs_topic")
+            self.assertEqual(ask("What about 0.1.30?", follow_up_topic="Voice Comms 0.1.3")["status"],
+                             "no_matching_evidence")
+            self.assertEqual(ask("What about 0.1.3?", follow_up_topic="Auto GPS")["status"], "needs_topic")
+            self.assertEqual(ask("What about 0.2.11?", follow_up_topic="SC Radio 0.3.0 Flight Mix")["status"],
+                             "no_matching_evidence")
+            self.assertEqual(ask("What about 0.1.3?", follow_up_topic="Voice Comms and VerseMFD")["status"],
+                             "needs_topic")
+            self.assertEqual(ask("How do I stop it?", follow_up_topic="Missing Widget")["references"], [])
+            self.assertIn("START HERE.html", ask("What about 0.1.3?", follow_up_topic="Voice Comms")["references"][0]["excerpt"])
+            self.assertEqual(ask("How do I turn it off?", follow_up_topic="Auto GPS",
+                                 game_build="5.0-PTU")["references"], [])
+            self.assertFalse(ask("How do I turn it off?", follow_up_topic="Auto GPS",
+                                 notes_only=True)["references"])
+            for bad in ([], True, "a" * 513, "Auto GPS\nVoice Comms"):
+                self.assertEqual(ask("How do I stop it?", follow_up_topic=bad)["status"], "invalid_query")
+            # An explicit new subject always wins over an older turn.
+            self.assertIn("station spots off", ask("How do I turn off Flight Mix ads?",
+                                                   follow_up_topic="Auto GPS")["references"][0]["excerpt"])
+            self.assertIn("bookmark", ask("Does Flight Mix record a live radio stream?")["references"][0]["excerpt"])
+
     def test_companion_questions_do_not_change_patch_or_invent_release_support(self):
         cases = (
             ("Why can't I hear directions on VerseMFD 1.0.12?", None, "approved navigation bridge"),
@@ -270,6 +316,11 @@ class OfflineLibraryTests(unittest.TestCase):
             ("My Wingman panels always say Open Wingman", None, "Tablet controls"),
             ("Can I play SC Radio 0.2.11 without mpv?", None, "Windows playback"),
             ("How do I play Flight Mix in SC Radio 0.3.0?", None, "Personal playlist"),
+            ("How do I play Flight Mix in SC Radio 0.3.1?", None, "Personal playlist"),
+            ("SC Radio 0.3.1 stays muted after switching stations", None, "Unmute the music"),
+            ("How do I recover a missed reminder in Enhanced Timers 0.1.8?", None, "Run missed timer"),
+            ("How do I install Wingman Navigation 0.1.22?", None, "START HERE.html"),
+            ("How do I start Auto GPS in Wingman Navigation 0.1.22?", None, "Confirm auto GPS"),
             ("How do I play Flight Mix?", None, "Personal playlist"),
             ("How can I start Flight Mix in VerseMFD?", None, "Personal playlist"),
             ("How do I turn off station ads?", None, "station spots off"),
@@ -286,6 +337,11 @@ class OfflineLibraryTests(unittest.TestCase):
             ("How do I install Wingman Navigation 0.1.21?", None, "START HERE.html"),
             ("How do I start Auto GPS in Wingman Navigation 0.1.21?", None, "Confirm auto GPS"),
             ("Does Auto GPS type /showlocation for me?", None, "chat"),
+            ("How do I turn off Auto GPS?", None, "Stop auto GPS"),
+            ("How do I stop Flight Mix?", None, "Stop the music"),
+            ("How do I set up Voice Comms?", None, "START HERE.html"),
+            ("How do I set up Voice Comms 0.1.3?", None, "START HERE.html"),
+            ("Why can't Voice Comms 0.1.3 identify who is speaking on Discord?", None, "approved Discord"),
             ("I don't see the Navigation skill in Wingman AI", None, "Install Skills.ps1"),
             ("How do I install Wingman Navigation 0.1.18?", None, "START HERE.html"),
             ("Why is Wingman Controls 0.1.5 offline?", None, "Check tablet controls"),
@@ -384,13 +440,17 @@ class OfflineLibraryTests(unittest.TestCase):
             wrong = {"title": "Wingman's Hangar", "excerpt": "Volume 1.0.12"}
             with patch.object(WikiReference, "search_community", return_value=[wrong]), \
                  patch.object(WikiReference, "search_catalog", return_value=[wrong]):
-                for question in ("Voice Comms 0.1.2 speaking", "Wingman Controls 0.1.2 volume",
+                for question in ("Voice Comms 0.1.30 speaking", "Wingman Controls 0.1.2 volume",
                                  "SetRouteAI 3.2.1 Starmap calibration", "VerseMFD 1.0.120 spoken directions",
                                  "Wingman Navigation 0.1.120 flight director",
                                  "Wingman Navigation 0.1.180 install",
                                  "Wingman Controls 0.1.50 tablet setup",
                                  "SC Radio 0.2.110 song title",
                                  "SC Radio 0.3.00 Flight Mix",
+                                 "SC Radio 0.3.10 Flight Mix",
+                                 "Wingman Navigation 0.1.19 Auto GPS",
+                                 "Wingman Navigation 0.3.0 Auto GPS",
+                                 "SC Radio 0.1.22 Flight Mix",
                                  "Wingman Navigation 0.1.210 Auto GPS",
                                  "Wilma 0.1.1770 component fault",
                                  "Wailing Wilma 0.1.1790 exposure",
